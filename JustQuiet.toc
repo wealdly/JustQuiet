@@ -7,6 +7,7 @@
 ## IconTexture: Interface\ICONS\Spell_Holy_Silence
 ## SavedVariables: JustQuietSettings
 ## X-Category: Audio & Video
+## X-Curse-Project-ID: 1853811
 
 Presets.lua
 KitMap_Retail.lua
