@@ -1,0 +1,20 @@
+package-as: JustQuiet
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+ignore:
+    - .git
+    - .github
+    - .gitignore
+    - .luacheckrc
+    - .pkgmeta
+    - README.md
+    - CHANGELOG.md
+    - UNRELEASED.md
+    - Documentation
+    - tools
+    - build.ps1
+    - release.ps1
+

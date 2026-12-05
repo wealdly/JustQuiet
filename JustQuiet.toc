@@ -1,0 +1,14 @@
+## Interface: 120107, 16001
+## Title: JustQuiet
+## Notes: Quiets paper, page and rustling sounds that commonly trigger misophonia
+## Author: wealdly
+## Version: 0.1.0
+## License: GPL-3.0-or-later
+## IconTexture: Interface\ICONS\Spell_Holy_Silence
+## SavedVariables: JustQuietSettings
+## X-Category: Audio & Video
+
+Presets.lua
+KitMap_Retail.lua
+KitMap_Forever.lua
+Core.lua

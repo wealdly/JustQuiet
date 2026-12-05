@@ -1,0 +1,8 @@
+# Development files
+.claude/
+CLAUDE.md
+.vscode/
+*.code-workspace
+
+# Python bytecode caches
+__pycache__/
