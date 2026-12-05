@@ -56,6 +56,11 @@ To hear the silenced sounds again, set Volume to 100% or untick their category.
   looting) can briefly undo a mute. JustQuiet restores its mutes after the loot window closes.
 - Missing a sound that bothers you? Open an issue with what you were doing when you heard it.
 
+## Why JustQuiet
+
+I made JustQuiet for my partner, who is kind enough to play with me. If it helps you or someone
+you play with too, that makes it even better.
+
 ## License
 
 GPL-3.0-or-later. Sound file names come from the community

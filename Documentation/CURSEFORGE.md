@@ -64,6 +64,10 @@ To hear the silenced sounds again, set Volume to 100% or untick their category.
 - Works on **Retail** and **WoW Forever**.
 - Missing a sound that bothers you? Leave a comment or open an issue on GitHub saying what you were doing when you heard it.
 
+### Why JustQuiet
+
+I made JustQuiet for my partner, who is kind enough to play with me. If it helps you or someone you play with too, that makes it even better.
+
 JustQuiet ships no game audio. Sound names come from the community wow-listfile and sound kit data from wago.tools.
 
 ## Source / Issues links
