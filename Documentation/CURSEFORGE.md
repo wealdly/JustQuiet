@@ -41,7 +41,14 @@ Type **/jq** or open Options > AddOns > JustQuiet.
 - **Volume:** how loud the chosen sounds play, from Off to 100%. Starts at 25%.
 - **A checkbox per category**, both on to start.
 
-Menu sounds such as the quest log, spellbook and map play quieter. A few sounds, such as picking up items and skinning, can only be silenced by an addon, so below 100% those are off.
+### Quieter or silent?
+
+The volume slider works on sounds the game's interface plays, so those get quieter. Other sounds the game plays directly, and an addon can only switch those off.
+
+- **Quieter:** opening and closing the quest log, spellbook and map (and talents on WoW Forever), and turning pages.
+- **Silent below 100%:** sounds such as picking up items, putting them down and skinning.
+
+To hear the silenced sounds again, set Volume to 100% or untick their category.
 
 ### Commands
 
