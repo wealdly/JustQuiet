@@ -7,6 +7,13 @@ sound lists to build.
 
 Works on Retail and WoW Forever.
 
+## Why JustQuiet
+
+Misophonia is a strong, involuntary reaction to certain everyday sounds. For many people it is
+eating, breathing or rustling; for my partner, who is kind enough to play with me, it is raspy
+sounds like paper rubbing on paper. The game is full of them, so I made JustQuiet to turn them
+down. If it helps you or someone you play with too, that makes it even better.
+
 ## What it quiets
 
 **Paper, pages and writing**
@@ -55,11 +62,6 @@ To hear the silenced sounds again, set Volume to 100% or untick their category.
 - Another addon that mutes and unmutes the same sounds (some auto-loot addons do this while
   looting) can briefly undo a mute. JustQuiet restores its mutes after the loot window closes.
 - Missing a sound that bothers you? Open an issue with what you were doing when you heard it.
-
-## Why JustQuiet
-
-I made JustQuiet for my partner, who is kind enough to play with me. If it helps you or someone
-you play with too, that makes it even better.
 
 ## License
 
