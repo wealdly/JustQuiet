@@ -1,49 +1,66 @@
 # JustQuiet
 
-A World of Warcraft addon that turns down the game sounds most likely to bother people with
-misophonia or sound sensitivity: page turns, rustling paper, quill scratching and rustling bags,
-cloth and leather. It works out of the box. Install it and those sounds are quieter, with no
-sound lists to build.
+A World of Warcraft addon that turns down game sounds that commonly bother people with
+misophonia. It starts with eating, drinking and other mouth sounds, and can also cover paper,
+rustling, dripping water and hissing.
+
+The list holds about 440 sounds (about 220 on WoW Forever). Install it and it starts working
+right away, and you can still choose single sounds.
 
 Works on Retail and WoW Forever.
 
 ## Why JustQuiet
 
-Misophonia is a strong, involuntary reaction to certain everyday sounds. For many people it is
-eating, breathing or rustling; for my partner, who is kind enough to play with me, it is raspy
-sounds like paper rubbing on paper. The game is full of them, so I made JustQuiet to turn them
-down. If it helps you or someone you play with too, that makes it even better.
+Misophonia is a strong reaction to certain everyday sounds, often chewing or breathing. I made
+JustQuiet for my partner, who is kind enough to play with me. Mouth sounds bother her most, along
+with raspy sounds like paper on paper, hissing and dripping water. The game is full of them. I
+hope it helps you or someone you play with too.
 
-## What it quiets
+Triggers differ from person to person, and every sound you turn down is something you stop
+hearing in the game. JustQuiet starts with the most common triggers and lets you add or remove
+the rest.
 
-**Paper, pages and writing**
-- Opening, closing and turning the pages of the spellbook
-- Opening and closing the quest log and the world map, and talents on WoW Forever
-- Quill scratching when quests update
-- Picking up and putting down parchment and books, crinkling paper
+## What it covers
 
-**Rustling bags, cloth and leather**
-- Picking up and putting down bags, cloth and leather
-- Bag sorting
-- Skinning
+The **Coverage** choice sets how much of the list is used.
+
+| Coverage | Adds |
+|---|---|
+| **Strongest triggers** | Eating, chewing, drinking and other mouth sounds, including your own eating and drinking, biting, brews and the kiss emote |
+| **Common triggers** (default) | Sniffing, coughing and other nose and throat sounds, plus sighs, yawns and breathing |
+| **Everything on the list** | Paper and writing, rustling bags and cloth, dripping water and hissing steam |
 
 ## Options
 
-Type `/jq` (or open Options > AddOns > JustQuiet):
+Type `/jq` or open Options > AddOns > JustQuiet.
 
-- **Enable JustQuiet:** turn it off to hear everything normally again.
-- **Volume:** how loud the chosen sounds play, from Off to 100%. Starts at 25%.
-- **One checkbox per category**, both on to start.
+- **Enable JustQuiet** turns the addon on or off.
+- **Volume** sets how loud the chosen sounds play, starting at 25%.
+- **Coverage** picks one of the three levels above.
+- **Category checkboxes** add or remove a whole group on top of Coverage.
+- **Category pages** list every sound in a group, each with its own checkbox and a **Play**
+  button so you can hear it first. A choice here wins over the category checkbox.
+- **Your sounds** lists the sounds you added yourself, and you can add more there by file ID.
+- **Reset all** brings back the defaults. Your own sounds stay.
 
 ### Quieter or silent?
 
-The volume slider works on sounds the game's interface plays, so those get quieter. Other sounds
-the game plays directly, and an addon can only switch those off.
+Addons can play interface sounds at a lower volume, but most other sounds can only be switched
+off.
 
-- **Quieter:** opening and closing the quest log, spellbook and map (and talents on WoW Forever), and turning pages.
-- **Silent below 100%:** sounds such as picking up items, putting them down and skinning.
+- **Quieter:** the quest log, spellbook and map opening and closing, turning pages and quest
+  text writing out (and talents on WoW Forever).
+- **Silent below 100%:** everything else, such as eating, drinking, emotes, picking up items,
+  skinning and sounds in the world.
 
-To hear the silenced sounds again, set Volume to 100% or untick their category.
+To get a silenced sound back, untick it or its category. Setting Volume to 100% brings them all
+back.
+
+## Adding your own sounds
+
+Type `/jq add <id>` with the sound's file ID, which you can look up by name on sites such as
+wago.tools, or enter the ID on the **Your sounds** page. The sound is muted like most of the
+list. Please tell us about it too, so it can join the list.
 
 ## Commands
 
@@ -51,20 +68,34 @@ To hear the silenced sounds again, set Volume to 100% or untick their category.
 |---|---|
 | `/jq` | Open the options |
 | `/jq toggle` | Turn JustQuiet on or off |
+| `/jq add <id>` / `/jq remove <id>` | Add or remove a sound by file ID |
+| `/jq play <id>` | Play a sound |
+| `/jq list` | Show the sounds you added |
 | `/jq status` | Show your settings |
-| `/jq log` | Print each sound JustQuiet quiets as it plays |
+| `/jq log` | Print each sound as JustQuiet quiets it |
 
 ## Notes
 
-- Your game volume sliders and other sounds are not changed.
-- Removing JustQuiet? Untick Enable JustQuiet first. Disabling it in the AddOns list leaves
-  its sounds muted until you restart the game.
-- Another addon that mutes and unmutes the same sounds (some auto-loot addons do this while
-  looting) can briefly undo a mute. JustQuiet restores its mutes after the loot window closes.
-- Missing a sound that bothers you? Open an issue with what you were doing when you heard it.
+- Your volume settings and all other sounds stay the same.
+- Removing JustQuiet? Untick Enable JustQuiet first. If you only disable it in the AddOns list,
+  its sounds stay muted until you restart the game.
+- Some auto-loot addons unmute sounds while you loot, which can undo a mute for a moment.
+  JustQuiet puts its mutes back when the loot window closes.
+- Missing a sound? Open an issue and tell us what you were doing when you heard it.
+
+## The sound list, for other projects
+
+The list is [Data/sounds.csv](Data/sounds.csv). Each row has a file ID, a category, the clients
+that play it (`retail`, `forever`), the file path and an optional note. It is public domain
+(CC0), so you can use it in any project without asking. See [Data/README.md](Data/README.md).
 
 ## License
 
-GPL-3.0-or-later. Sound file names come from the community
-[wow-listfile](https://github.com/wowdev/wow-listfile) and sound kit data from
+Addon code is GPL-3.0-or-later. `Data/sounds.csv` is CC0 1.0. Sound file names come from the
+community [wow-listfile](https://github.com/wowdev/wow-listfile) and sound kit data from
 [wago.tools](https://wago.tools). JustQuiet ships no game audio.
+
+The options use these embedded libraries, each under its own license:
+[Ace3](https://www.wowace.com/projects/ace3) (AceConfig and AceGUI) by the WoWAce community,
+[LibStub](https://www.wowace.com/projects/libstub) (public domain) and
+[CallbackHandler-1.0](https://www.wowace.com/projects/callbackhandler).

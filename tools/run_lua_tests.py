@@ -3,7 +3,7 @@
 1. Load test: every Lua file the TOC loads is compiled and run at file scope under Lua 5.1,
    once per client the TOC's Interface line lists (Retail 12.x, WoW Forever 1.x). Missing WoW
    globals are permissive no-op stubs, so this catches syntax errors and file-scope failures,
-   not behavior. XML entries are skipped.
+   not behavior. XML entries and vendored libraries (Libs/) are skipped.
 2. Every existing test: test_*.py in the addon root or tests/, each run in its own process.
 
 Run: python tools/run_lua_tests.py
@@ -60,11 +60,12 @@ def load_test(files, clients):
         lua = lua51.LuaRuntime(unpack_returned_tuples=True)
         lua.execute(STUBS, client, interface)
         run = lua.eval("function(path, ...) return assert(loadfile(path))(...) end")
+        ns = lua.table()  # the game passes one shared addon table to every file
         for rel in files:
-            if not rel.lower().endswith(".lua"):
+            if not rel.lower().endswith(".lua") or rel.startswith("Libs/"):
                 continue
             try:
-                run(os.path.join(ROOT, rel), NAME, lua.table())
+                run(os.path.join(ROOT, rel), NAME, ns)
                 print(f"PASS [{client}] load {rel}")
             except Exception as err:  # noqa: BLE001 - report every Lua error
                 failures += 1

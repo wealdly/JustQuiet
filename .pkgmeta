@@ -15,6 +15,13 @@ ignore:
     - UNRELEASED.md
     - Documentation
     - tools
+    - tests
+    - Data
     - build.ps1
     - release.ps1
+
+# Embedded libraries are vendored (committed) from JustAC's copies, unchanged:
+#   Ace3 (AceConfig-3.0, AceGUI-3.0) + CallbackHandler-1.0 and LibStub:
+#       https://github.com/WoWUIDev/Ace3
+# To refresh, replace each Libs/<name> tree wholesale; never patch single files.
 
