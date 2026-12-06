@@ -19,6 +19,7 @@ FILES = ["Categories.lua", "Sounds.lua", "KitMap_Retail.lua", "KitMap_Forever.lu
 STUBS = r"""
 WOW_PROJECT_MAINLINE, WOW_PROJECT_CAMELOT = 1, 18
 WOW_PROJECT_ID = PROJECT
+SOUNDKIT = { IG_SPELLBOOK_OPEN = 829 }
 muted = {}
 function MuteSoundFile(id) muted[id] = true end
 function UnmuteSoundFile(id) muted[id] = nil end
@@ -97,6 +98,37 @@ def main():
     loose = [k for k, v in o.args.items() if v.type != "group"]
     if loose:
         fails.append(f"root options beside the tree: {loose}")
+
+    # rows read as what is heard, mark the sounds that can play quieter, and sit under group
+    # headers; everything but Enable, Play and Reset all greys out while JustQuiet is off
+    paper = opt(o, "sounds_paper")
+    spellbook = opt(paper, "s567440")
+    if not spellbook.name.startswith("Spellbook: open") or "(quieter)" not in spellbook.name \
+            or not opt(paper, "s567445").name.startswith("Quest text writing out 1"):
+        fails.append(f"spellbook row is not labelled and marked quieter: {spellbook.name}")
+    crinkle = opt(paper, "s567615")
+    if "(quieter)" in crinkle.name or "567615 (usecrinklingpaper)" not in crinkle.desc:
+        fails.append(f"an engine-played row is marked quieter or lacks its file name: {crinkle.name} / {crinkle.desc}")
+    if opt(paper, "g1") is None or opt(paper, "g1").type != "header":
+        fails.append("the paper page has no Interface and items header")
+    s.enabled = False
+    greyed = [opt(o, "general", "volume"), opt(o, "general", "coverage"), opt(o, "general", "cat_paper"), spellbook]
+    if not all(x.disabled(None) for x in greyed) or opt(o, "general", "enabled").disabled is not None:
+        fails.append("controls do not grey out while JustQuiet is off")
+    s.enabled = True
+    if any(x.disabled(None) for x in greyed):
+        fails.append("controls stay greyed while JustQuiet is on")
+    # AceConfigDialog sorts equal orders by name, which would put a header between a sound and
+    # its Play button: every option on a page has its own order, and no two rows share a name
+    for key, page in o.args.items():
+        orders = [v.order for v in page.args.values()]
+        if len(orders) != len(set(orders)):
+            fails.append(f"page {key} has options sharing an order")
+        rows = [v.name for k, v in page.args.items() if k[0] == "s" and v.type == "toggle"]
+        if len(rows) != len(set(rows)):
+            fails.append(f"page {key} has sounds sharing a name")
+    if opt(o, "sounds_hands") is None:
+        fails.append("no page for the whistling, clapping and ticking category")
 
     # an on-category sound unticked, then ticked back to match its category
     first = next(ns.SOUNDS[i] for i in range(1, len(ns.SOUNDS) + 1) if ns.SOUNDS[i][2] == "eating")

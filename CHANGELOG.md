@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-06
+
+### Sounds
+
+- **About 70 more sounds.** A new category, Whistling, clapping and ticking, covers the whistle and clap emotes, knuckle cracking and a ticking clock. Plates and cutlery in taverns join Eating. Warhorse breathing, blowing paper, ink and quill, rain drips and an air brake hiss join their categories.
+
+### Options
+
+- **Readable sound names.** Category pages list each sound by what you hear, such as "Spellbook: turn page" or "Blood Elf female: sigh", grouped under Interface and items, Characters, Creatures, World and Spells.
+- **Quieter or silent, at a glance.** Sounds that play at your Volume setting when the interface plays them are marked **(quieter)**. The rest are silenced below 100%, and each sound's tooltip says which it is.
+- **Greyed out when off.** With Enable JustQuiet unticked, the other options grey out.
+- **AddOns menu.** JustQuiet is in the AddOns menu on the minimap.
+
 ## [1.0.0] - 2026-12-05
 
 First release, for Retail and WoW Forever.

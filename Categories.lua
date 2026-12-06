@@ -9,7 +9,7 @@ ns.CATEGORIES = {
     {
         key = "eating",
         label = "Eating and chewing",
-        tooltip = "Your eating sound, picking up and putting down food, biting and chewing, and creatures eating.",
+        tooltip = "Your eating sound, picking up and putting down food, biting and chewing, creatures eating, and plates and cutlery in taverns.",
         tier = 1,
     },
     {
@@ -27,7 +27,7 @@ ns.CATEGORIES = {
     {
         key = "breath",
         label = "Sighs, yawns and breathing",
-        tooltip = "The sigh and yawn emotes, character breathing and panting.",
+        tooltip = "The sigh and yawn emotes, character and creature breathing, and panting.",
         tier = 2,
     },
     {
@@ -52,6 +52,12 @@ ns.CATEGORIES = {
         key = "hiss",
         label = "Hissing and steam",
         tooltip = "Steam vents and pipes, sizzling, fizzing, naga hisses and ambient whispering.",
+        tier = 3,
+    },
+    {
+        key = "hands",
+        label = "Whistling, clapping and ticking",
+        tooltip = "The whistle and clap emotes, knuckle cracking and a ticking clock.",
         tier = 3,
     },
 }

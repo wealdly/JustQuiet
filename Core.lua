@@ -38,6 +38,17 @@ local replaying = false
 for _, files in pairs(ns.KIT_FILES) do
     for _, fileID in ipairs(files) do onClient[fileID] = true end
 end
+-- Files in a kit the interface plays by name (a SOUNDKIT constant) reach the PlaySound hook, so
+-- they can play quieter. Everything else is played by the game engine and can only be silenced.
+local playsQuieter = {}
+if type(SOUNDKIT) == "table" then
+    for _, kit in pairs(SOUNDKIT) do
+        local files = ns.KIT_FILES[kit]
+        if files then
+            for _, fileID in ipairs(files) do playsQuieter[fileID] = true end
+        end
+    end
+end
 for _, entry in ipairs(ns.SOUNDS) do
     soundInfo[entry[1]] = entry
 end
@@ -231,14 +242,27 @@ local function RequestApply()
     end)
 end
 
-local function SoundLabel(fileID, name, note)
+local QUIETER_TAG = "  |cff80c0ff(quieter)|r"
+
+local function SoundLabel(fileID, name)
     local label = name or ("Sound " .. tostring(fileID))
-    if note then label = label .. " (" .. note .. ")" end
+    if playsQuieter[fileID] then label = label .. QUIETER_TAG end
     return label
 end
 
-local function SoundTooltip(fileID)
-    return "Sound file " .. tostring(fileID) .. "."
+local function SoundTooltip(fileID, fileName)
+    local tooltip = "Sound file " .. tostring(fileID)
+    if fileName then tooltip = tooltip .. " (" .. fileName .. ")" end
+    if playsQuieter[fileID] then
+        return tooltip .. ".\n\nPlays at your Volume setting when the interface plays it."
+    elseif not fileName then
+        return tooltip .. ".\n\nSilenced whenever Volume is below 100%."
+    end
+    return tooltip .. ".\n\nSilenced whenever Volume is below 100%. The game plays this sound directly, so an addon cannot make it quieter."
+end
+
+local function IsDisabled()
+    return not GetSettings().enabled
 end
 
 -- Shared by /jq add and the Your sounds page. Returns a message for the player.
@@ -280,11 +304,13 @@ local function BuildCategoryGroup(cat, order)
     local args = {
         intro = {
             type = "description", order = 1, fontSize = "medium",
-            name = cat.tooltip .. "\n\nUntick a sound to leave it alone. Your choices here win over the category checkbox.\n",
+            name = cat.tooltip .. "\n\nUntick a sound to leave it alone. Your choices here win over the category checkbox."
+                .. " Sounds marked" .. QUIETER_TAG .. " play at your Volume setting when the interface plays them; the others are silenced below 100%.\n",
         },
         reset = {
             type = "execute", order = 2, name = "Reset this list",
             desc = "Clears your per-sound choices in this list.",
+            disabled = IsDisabled,
             func = function()
                 for _, entry in ipairs(ns.SOUNDS) do
                     if entry[2] == cat.key then s.sounds[entry[1]] = nil end
@@ -292,18 +318,35 @@ local function BuildCategoryGroup(cat, order)
                 RequestApply()
             end,
         },
-        gap = { type = "header", order = 3, name = "" },
     }
-    local count = 0
+    -- Labels that repeat among the sounds this client plays are numbered: "Skinning 1".
+    local total, seen = {}, {}
+    for _, entry in ipairs(ns.SOUNDS) do
+        if entry[2] == cat.key and OnThisClient(entry[1]) then total[entry[3]] = (total[entry[3]] or 0) + 1 end
+    end
+    -- ns.SOUNDS is sorted by group, then label: a header starts each group. Every option gets
+    -- its own order: AceConfigDialog sorts ties by name, which would misplace a header.
+    local count, row, group = 0, 10, nil
     for _, entry in ipairs(ns.SOUNDS) do
         local fileID = entry[1]
         if entry[2] == cat.key and OnThisClient(fileID) then
             count = count + 1
-            local row = 10 + count * 2
+            if entry[4] ~= group then
+                group = entry[4]
+                row = row + 2
+                args["g" .. group] = { type = "header", order = row, name = ns.SOUND_GROUPS[group] or "" }
+            end
+            row = row + 2
+            local label = entry[3]
+            if total[label] > 1 then
+                seen[label] = (seen[label] or 0) + 1
+                label = label .. " " .. seen[label]
+            end
             args["s" .. fileID] = {
                 type = "toggle", order = row, width = "double",
-                name = SoundLabel(fileID, entry[3], entry[4]),
-                desc = SoundTooltip(fileID),
+                name = SoundLabel(fileID, label),
+                desc = SoundTooltip(fileID, entry[5]),
+                disabled = IsDisabled,
                 get = function() return IsSoundOn(fileID) end,
                 set = function(_, value)
                     if value == IsCategoryOn(cat.key) then
@@ -335,6 +378,7 @@ local function FillCustomArgs(args)
         args["c" .. fileID] = {
             type = "toggle", order = row, width = "double",
             name = SoundLabel(fileID), desc = SoundTooltip(fileID),
+            disabled = IsDisabled,
             get = function() return s.custom[fileID] == true end,
             set = function(_, value)
                 if s.custom[fileID] ~= nil then s.custom[fileID] = value end
@@ -344,6 +388,7 @@ local function FillCustomArgs(args)
         args["p" .. fileID] = PlayButton(fileID, row + 1)
         args["r" .. fileID] = {
             type = "execute", order = row + 2, width = "half", name = "Remove",
+            disabled = IsDisabled,
             func = function()
                 s.custom[fileID] = nil
                 FillCustomArgs(args)
@@ -362,6 +407,7 @@ local function BuildCustomGroup(order)
         },
         add = {
             type = "input", order = 2, name = "Add a sound by file ID",
+            disabled = IsDisabled,
             get = function() return "" end,
             set = function(_, value)
                 local id = tonumber(strtrim(value or ""))
@@ -396,7 +442,8 @@ local function BuildOptionsTable()
         },
         volume = {
             type = "range", order = 3, width = "double", name = "Volume",
-            desc = "How loud the chosen sounds play. 0% silences them.\n\nSome sounds can only be silenced, not made quieter: below 100% those are always off.",
+            desc = "How loud the chosen sounds play. 0% silences them.\n\nOnly sounds the interface plays, marked" .. QUIETER_TAG .. " on the category pages, can play quieter. All others are silenced below 100%.",
+            disabled = IsDisabled,
             min = 0, max = 1, step = 0.05, isPercent = true,
             get = function() return s.volume / 100 end,
             set = function(_, value) s.volume = math.floor(value * 100 + 0.5); RequestApply() end,
@@ -405,6 +452,7 @@ local function BuildOptionsTable()
             type = "select", style = "radio", order = 4, width = "full", name = "Coverage",
             desc = "Which sounds JustQuiet covers. The checkboxes below can add or remove a category on top of this.",
             values = COVERAGE_NAMES, sorting = { 1, 2, 3 },
+            disabled = IsDisabled,
             get = function() return s.coverage end,
             set = function(_, value) s.coverage = value; RequestApply() end,
         },
@@ -428,6 +476,7 @@ local function BuildOptionsTable()
         args["cat_" .. key] = {
             type = "toggle", order = 10 + i, width = "full", name = cat.label,
             desc = cat.tooltip .. "\n\nChoose single sounds on the " .. cat.label .. " page.",
+            disabled = IsDisabled,
             get = function() return IsCategoryOn(key) end,
             set = function(_, value)
                 if value == CoverageIncludes(cat) then
@@ -475,6 +524,11 @@ end
 -- After /jq add or remove, rebuild the Your sounds rows so an open page shows them.
 local function RefreshCustomRows()
     if optionsTable and optionsTable.args.custom then FillCustomArgs(optionsTable.args.custom.args) end
+end
+
+-- The AddOns menu on the minimap (named in the TOC).
+function JustQuiet_OnAddonCompartmentClick()
+    OpenOptions()
 end
 
 -- Events --------------------------------------------------------------------------------

@@ -4,7 +4,7 @@ A World of Warcraft addon that turns down game sounds that commonly bother peopl
 misophonia. It starts with eating, drinking and other mouth sounds, and can also cover paper,
 rustling, dripping water and hissing.
 
-The list holds about 440 sounds (about 220 on WoW Forever). Install it and it starts working
+The list holds about 510 sounds (about 260 on WoW Forever). Install it and it starts working
 right away, and you can still choose single sounds.
 
 Works on Retail and WoW Forever.
@@ -28,7 +28,7 @@ The **Coverage** choice sets how much of the list is used.
 |---|---|
 | **Strongest triggers** | Eating, chewing, drinking and other mouth sounds, including your own eating and drinking, biting, brews and the kiss emote |
 | **Common triggers** (default) | Sniffing, coughing and other nose and throat sounds, plus sighs, yawns and breathing |
-| **Everything on the list** | Paper and writing, rustling bags and cloth, dripping water and hissing steam |
+| **Everything on the list** | Paper and writing, rustling bags and cloth, dripping water, hissing steam, and whistling, clapping and ticking |
 
 ## Options
 
@@ -38,8 +38,9 @@ Type `/jq` or open Options > AddOns > JustQuiet.
 - **Volume** sets how loud the chosen sounds play, starting at 25%.
 - **Coverage** picks one of the three levels above.
 - **Category checkboxes** add or remove a whole group on top of Coverage.
-- **Category pages** list every sound in a group, each with its own checkbox and a **Play**
-  button so you can hear it first. A choice here wins over the category checkbox.
+- **Category pages** list every sound in a group by what you hear, such as "Spellbook: turn
+  page". Each has its own checkbox and a **Play** button so you can hear it first. A choice here
+  wins over the category checkbox. Sounds marked **(quieter)** play at your Volume setting when the interface plays them.
 - **Your sounds** lists the sounds you added yourself, and you can add more there by file ID.
 - **Reset all** brings back the defaults. Your own sounds stay.
 

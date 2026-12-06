@@ -11,6 +11,10 @@ import argparse
 import csv
 import os
 import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sound_labels  # noqa: E402
 from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -45,14 +49,24 @@ def read_sounds():
 
 
 def write_sounds(rows):
-    lines = [HEADER.format(src="Data/sounds.csv"), "-- { fileID, category, name[, note] } in display order.",
-             "local _, ns = ...", "", "ns.SOUNDS = {"]
+    """Sounds.lua rows carry a readable label and a page group, sorted for display."""
+    entries = []
     for r in rows:
-        name = os.path.splitext(r["path"].rsplit("/", 1)[-1])[0]
-        parts = [r["file_id"], lua_string(r["category"]), lua_string(name)]
-        if r["note"]:
-            parts.append(lua_string(r["note"]))
-        lines.append("    { " + ", ".join(parts) + " },")
+        entries.append({
+            "id": r["file_id"], "cat": r["category"], "group": sound_labels.group_for(r["path"]),
+            "label": sound_labels.label_for(r["path"], r["note"], r["file_id"]),
+            "file": os.path.splitext(r["path"].rsplit("/", 1)[-1])[0],
+        })
+    # Labels can repeat; the addon numbers them per page, in this order (file name order).
+    entries.sort(key=lambda e: (e["group"], e["label"].lower(), sound_labels.natural_key(e["file"])))
+    lines = [HEADER.format(src="Data/sounds.csv"),
+             "-- { fileID, category, label, group (index into ns.SOUND_GROUPS), file name }, in display order.",
+             "local _, ns = ...", "",
+             "ns.SOUND_GROUPS = { " + ", ".join(lua_string(g) for g in sound_labels.GROUPS) + " }", "",
+             "ns.SOUNDS = {"]
+    for e in entries:
+        lines.append("    { %s, %s, %s, %d, %s }," % (e["id"], lua_string(e["cat"]), lua_string(e["label"]),
+                                                     e["group"] + 1, lua_string(e["file"])))
     lines.append("}")
     path = os.path.join(ROOT, "Sounds.lua")
     with open(path, "w", encoding="utf-8", newline="\n") as fh:

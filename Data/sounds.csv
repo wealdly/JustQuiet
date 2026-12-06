@@ -50,7 +50,7 @@ file_id,category,clients,path,note
 567573,eating,retail+forever,sound/interface/pickup/pickupmeat.ogg,
 567570,eating,retail+forever,sound/interface/pickup/putdownfoodgeneric.ogg,
 567547,eating,retail+forever,sound/interface/pickup/putdownmeat.ogg,
-567612,eating,retail+forever,sound/item/usesounds/ieating1.ogg,Item use
+567612,eating,retail+forever,sound/item/usesounds/ieating1.ogg,Eating (item use)
 6907796,eating,retail+forever,sound/spell/feast_aurastart_loop_6907796.ogg,
 6907798,eating,retail+forever,sound/spell/feast_aurastart_loop_6907798.ogg,
 6907800,eating,retail+forever,sound/spell/feast_aurastart_loop_6907800.ogg,
@@ -440,3 +440,74 @@ file_id,category,clients,path,note
 638178,hiss,retail+forever,sound/spells/fx_brewbubblefizz_state_04.ogg,
 638180,hiss,retail+forever,sound/spells/fx_brewbubblefizz_state_05.ogg,
 638182,hiss,retail+forever,sound/spells/fx_brewbubblefizz_state_06.ogg,
+539158,hands,retail+forever,sound/character/emoteboredwhistle01.ogg,Whistle
+539157,hands,retail+forever,sound/character/emoteboredwhistle02.ogg,Whistle
+539150,hands,retail+forever,sound/character/emoteboredwhistle03.ogg,Whistle
+539155,hands,retail+forever,sound/character/emoteboredwhistle04.ogg,Whistle
+539159,hands,retail+forever,sound/character/emoteboredwhistle05.ogg,Whistle
+539141,hands,retail+forever,sound/character/emoteboredwhistle06.ogg,Whistle
+539147,hands,retail+forever,sound/character/emoteclap1.ogg,Clap emote
+539151,hands,retail+forever,sound/character/emoteclap2.ogg,Clap emote
+539152,hands,retail+forever,sound/character/emoteclap3.ogg,Clap emote
+539148,hands,retail+forever,sound/character/emoteclap4.ogg,Clap emote
+539146,hands,retail+forever,sound/character/emoteclap5.ogg,Clap emote
+539142,hands,retail+forever,sound/character/emoteclap6.ogg,Clap emote
+539156,hands,retail+forever,sound/character/emoteclap7.ogg,Clap emote
+1993004,hands,retail+forever,sound/creature/dire_troll_male/mon_dire_troll_male_knuckle_crack_01_01.ogg,Knuckle crack
+1993006,hands,retail+forever,sound/creature/dire_troll_male/mon_dire_troll_male_knuckle_crack_01_02.ogg,Knuckle crack
+1993007,hands,retail+forever,sound/creature/dire_troll_male/mon_dire_troll_male_knuckle_crack_02_01.ogg,Knuckle crack
+1993008,hands,retail+forever,sound/creature/dire_troll_male/mon_dire_troll_male_knuckle_crack_02_02.ogg,Knuckle crack
+566894,hands,retail+forever,sound/doodad/grandfather_clock_01.ogg,Clock
+3977469,eating,retail+forever,sound/emitters/fx_flavor_tavern_platesfoley_01.ogg,Tavern plates and cutlery
+3977471,eating,retail+forever,sound/emitters/fx_flavor_tavern_platesfoley_02.ogg,Tavern plates and cutlery
+3977473,eating,retail+forever,sound/emitters/fx_flavor_tavern_platesfoley_03.ogg,Tavern plates and cutlery
+3977475,eating,retail+forever,sound/emitters/fx_flavor_tavern_platesfoley_04.ogg,Tavern plates and cutlery
+3977477,eating,retail+forever,sound/emitters/fx_flavor_tavern_platesfoley_05.ogg,Tavern plates and cutlery
+3977479,eating,retail+forever,sound/emitters/fx_flavor_tavern_platesfoley_06.ogg,Tavern plates and cutlery
+3977481,eating,retail+forever,sound/emitters/fx_flavor_tavern_platesfoley_07.ogg,Tavern plates and cutlery
+3977483,eating,retail+forever,sound/emitters/fx_flavor_tavern_platesfoley_08.ogg,Tavern plates and cutlery
+3977485,eating,retail+forever,sound/emitters/fx_flavor_tavern_platesfoley_09.ogg,Tavern plates and cutlery
+3977487,eating,retail+forever,sound/emitters/fx_flavor_tavern_platesfoley_10.ogg,Tavern plates and cutlery
+3977489,eating,retail+forever,sound/emitters/fx_flavor_tavern_platesfoley_11.ogg,Tavern plates and cutlery
+3977491,eating,retail+forever,sound/emitters/fx_flavor_tavern_platesfoley_12.ogg,Tavern plates and cutlery
+3977493,eating,retail+forever,sound/emitters/fx_flavor_tavern_platesfoley_13.ogg,Tavern plates and cutlery
+3977495,eating,retail+forever,sound/emitters/fx_flavor_tavern_platesfoley_14.ogg,Tavern plates and cutlery
+3977497,eating,retail+forever,sound/emitters/fx_flavor_tavern_platesfoley_15.ogg,Tavern plates and cutlery
+875993,breath,retail,sound/creature/warhorse/mon_steel_warhorse_breath_idle_01.ogg,
+875995,breath,retail,sound/creature/warhorse/mon_steel_warhorse_breath_idle_02.ogg,
+875997,breath,retail,sound/creature/warhorse/mon_steel_warhorse_breath_idle_03.ogg,
+875999,breath,retail,sound/creature/warhorse/mon_steel_warhorse_breath_idle_04.ogg,
+876001,breath,retail,sound/creature/warhorse/mon_steel_warhorse_breath_idle_05.ogg,
+876003,breath,retail,sound/creature/warhorse/mon_steel_warhorse_breath_idle_06.ogg,
+876005,breath,retail,sound/creature/warhorse/mon_steel_warhorse_breath_idle_07.ogg,
+876007,breath,retail,sound/creature/warhorse/mon_steel_warhorse_breath_idle_08.ogg,
+876009,breath,retail,sound/creature/warhorse/mon_steel_warhorse_breath_idle_09.ogg,
+597572,breath,retail,sound/doodad/nerubianegg_closed_exhale01.ogg,
+596648,breath,retail,sound/doodad/nerubianegg_closed_exhale02.ogg,
+595961,breath,retail,sound/doodad/nerubianegg_closed_exhale03.ogg,
+597545,breath,retail,sound/doodad/nerubianegg_closed_inhale01.ogg,
+597119,breath,retail,sound/doodad/nerubianegg_closed_inhale02.ogg,
+595637,breath,retail,sound/doodad/nerubianegg_closed_inhale03.ogg,
+3977407,paper,retail,sound/doodad/go_12be_bloodelf_decor_inkandquill01_specialanim_oneshot_3977407.ogg,
+3977437,paper,retail,sound/doodad/go_12be_bloodelf_decor_inkandquill01_specialanim_oneshot_3977437.ogg,
+3977439,paper,retail,sound/doodad/go_12be_bloodelf_decor_inkandquill01_specialanim_oneshot_3977439.ogg,
+595568,paper,retail,sound/doodad/worgen_paper_animated_01.ogg,
+596345,paper,retail,sound/doodad/worgen_paper_animated_02.ogg,
+596165,paper,retail+forever,sound/doodad/worgen_paper_animated_02_sv1_01.ogg,
+597086,paper,retail+forever,sound/doodad/worgen_paper_animated_02_sv1_02.ogg,
+597413,paper,retail+forever,sound/doodad/worgen_paper_animated_02_sv1_03.ogg,
+596126,paper,retail,sound/doodad/worgen_paper_animated_03.ogg,
+595379,paper,retail,sound/doodad/worgen_paper_animated_03_sv1_01.ogg,
+596240,paper,retail,sound/doodad/worgen_paper_animated_03_sv1_02.ogg,
+596546,paper,retail,sound/doodad/worgen_paper_animated_03_sv1_03.ogg,
+596363,paper,retail,sound/doodad/worgen_paper_animated_04.ogg,
+596024,drip,retail+forever,sound/doodad/worgen_rain_drips_01.ogg,
+1402221,drip,retail+forever,sound/doodad/worgen_rain_drips_02.ogg,
+6366394,hiss,retail,sound/emitters/11.1amb-ringingdeeps-rocketdrillstation-airbrakehiss-periodic_0_6366394.ogg,
+6366396,hiss,retail,sound/emitters/11.1amb-ringingdeeps-rocketdrillstation-airbrakehiss-periodic_1_6366396.ogg,
+6366398,hiss,retail,sound/emitters/11.1amb-ringingdeeps-rocketdrillstation-airbrakehiss-periodic_2_6366398.ogg,
+6366400,hiss,retail,sound/emitters/11.1amb-ringingdeeps-rocketdrillstation-airbrakehiss-periodic_3_6366400.ogg,
+6366402,hiss,retail,sound/emitters/11.1amb-ringingdeeps-rocketdrillstation-airbrakehiss-periodic_4_6366402.ogg,
+6366404,hiss,retail,sound/emitters/11.1amb-ringingdeeps-rocketdrillstation-airbrakehiss-periodic_5_6366404.ogg,
+6366406,hiss,retail,sound/emitters/11.1amb-ringingdeeps-rocketdrillstation-airbrakehiss-periodic_6_6366406.ogg,
+6366408,hiss,retail,sound/emitters/11.1amb-ringingdeeps-rocketdrillstation-airbrakehiss-periodic_7_6366408.ogg,
