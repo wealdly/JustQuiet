@@ -1,5 +1,10 @@
 package-as: JustQuiet
 
+# Each client's sound name index is its own load-on-demand addon folder beside JustQuiet.
+move-folders:
+    JustQuiet/JustQuiet_Names_Retail: JustQuiet_Names_Retail
+    JustQuiet/JustQuiet_Names_Forever: JustQuiet_Names_Forever
+
 manual-changelog:
   filename: CHANGELOG.md
   markup-type: markdown

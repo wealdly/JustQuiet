@@ -42,7 +42,7 @@ Type `/jq` or open Options > AddOns > JustQuiet.
   page". Each has its own checkbox and a **Play** button so you can hear it first. A choice here
   wins over the category checkbox. Sounds marked **(quieter)** play at your Volume setting when
   the interface plays them or you do them yourself.
-- **Your sounds** lists the sounds you added yourself, and you can add more there by file ID.
+- **Your sounds** lists the sounds you added yourself. Find more there by name or file ID.
 - **Reset all** brings back the defaults. Your own sounds stay.
 
 ### Quieter or silent?
@@ -63,9 +63,17 @@ back.
 
 ## Adding your own sounds
 
-Type `/jq add <id>` with the sound's file ID, which you can look up by name on sites such as
-wago.tools, or enter the ID on the **Your sounds** page. The sound is muted like most of the
-list. Please tell us about it too, so it can join the list.
+On the **Your sounds** page, type part of a sound's name, such as `tiger stand`. Matches
+appear as you type. Each has a **Play** button so you can check it is the right one. Tick the
+ones you want and press **Add ticked sounds**. One sound is often several files the game picks between,
+so JustQuiet then offers the rest of that set.
+
+You can also type one or more file IDs there, or use `/jq add <id>`. Give a sound your own name
+with its **Rename** button. An added sound is muted like most of the list. Please tell us about it
+too, so it can join the list.
+
+The names come in a second addon folder, **JustQuiet: sound names**, which loads only when you
+search or add there. If you switch it off, adding by file ID still works.
 
 ## Commands
 
@@ -73,7 +81,8 @@ list. Please tell us about it too, so it can join the list.
 |---|---|
 | `/jq` | Open the options |
 | `/jq toggle` | Turn JustQuiet on or off |
-| `/jq add <id>` / `/jq remove <id>` | Add or remove a sound by file ID |
+| `/jq add <id>` / `/jq remove <id>` | Add or remove sounds by file ID |
+| `/jq find <name>` | Look up a sound's file ID by name |
 | `/jq play <id>` | Play a sound |
 | `/jq list` | Show the sounds you added |
 | `/jq status` | Show your settings |

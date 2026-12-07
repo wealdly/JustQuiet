@@ -2,7 +2,7 @@
 ## Title: JustQuiet
 ## Notes: Turns down eating, mouth, breathing and other sounds that commonly trigger misophonia
 ## Author: wealdly
-## Version: 1.2.0
+## Version: 1.3.0
 ## License: GPL-3.0-or-later
 ## IconTexture: Interface\ICONS\Spell_Holy_Silence
 ## SavedVariables: JustQuietSettings

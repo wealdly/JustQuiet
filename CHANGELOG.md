@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-07
+
+### Your sounds
+
+- **Find a sound by name.** On the Your sounds page, type part of a name, such as tiger stand, and matching sounds appear as you type. `/jq find` does the same in chat. The names load only when you search or add a sound there.
+- **Try before you add.** Names and file IDs are listed with a Play button first. Tick the ones you want, then add them. Several file IDs can be typed at once.
+- **Whole sounds, not single files.** After you add a sound, JustQuiet offers the other files the game plays in its place.
+- **Rename your sounds.** Sounds you add show their file name, and you can give each your own name.
+- **Already quieted sounds are marked.** A match JustQuiet already quiets says so and cannot be added twice.
+
+### Options
+
+- **Volume explains itself.** A line under the Volume slider says what your setting does right now.
+- **Category sizes.** Each category checkbox shows how many sounds it holds.
+- **Category checkbox on every page.** Each category page can turn its whole category on or off, so you no longer go back to General for it.
+
+### Sounds
+
+- **Tiger and saber cat idle growl.** The growl that tigers and saber cat mounts make while standing joins Sighs, yawns and breathing.
+
 ## [1.2.0] - 2026-12-06
 
 ### Sounds

@@ -1,0 +1,10 @@
+## Interface: 120107
+## Title: JustQuiet: sound names (Retail)
+## Notes: Sound names for JustQuiet's search. Loads only when you search or add on the Your sounds page.
+## Author: wealdly
+## Version: @project-version@
+## License: GPL-3.0-or-later
+## Dependencies: JustQuiet
+## LoadOnDemand: 1
+
+Names.lua

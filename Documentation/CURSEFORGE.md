@@ -43,7 +43,7 @@ Type **/jq** or open Options > AddOns > JustQuiet.
 - **Coverage** picks one of the three levels above.
 - **Category checkboxes** add or remove a whole group on top of Coverage.
 - **Category pages** list every sound in a group by what you hear, such as "Spellbook: turn page". Each has its own checkbox and a **Play** button so you can hear it first. Sounds marked **(quieter)** play at your Volume setting when the interface plays them or you do them yourself.
-- **Your sounds** lists the sounds you added. Add more there by file ID or with **/jq add &lt;id&gt;**.
+- **Your sounds** lists the sounds you added. Find more there by typing part of a name, such as tiger stand, or a file ID. Play a match to check it, tick it and add it. JustQuiet then offers the other files the game plays in its place. You can rename your sounds.
 - **Reset all** brings back the defaults. Your own sounds stay.
 
 ### Quieter or silent?
@@ -60,7 +60,8 @@ To get a silenced sound back, untick it or its category. Setting Volume to 100% 
 
 - **/jq** opens the options
 - **/jq toggle** turns JustQuiet on or off
-- **/jq add &lt;id&gt;** and **/jq remove &lt;id&gt;** add or remove a sound by file ID
+- **/jq add &lt;id&gt;** and **/jq remove &lt;id&gt;** add or remove sounds by file ID
+- **/jq find &lt;name&gt;** looks up a sound's file ID by name
 - **/jq play &lt;id&gt;** plays a sound
 - **/jq list** shows the sounds you added
 - **/jq status** shows your settings

@@ -7,7 +7,12 @@ Your sounds page adds and removes rows, and that a sound the player added that l
 the list moves to a per-sound choice. It also checks that Play plays the file itself, and
 that a kit is replayed quieter only while every listed file in it is muted, and that the
 the player's own eating, drinking, skinning and fishing replay their sound at the Volume level,
-and the bobber splash is muted unless the player's line is out.
+and the bobber splash is muted unless the player's line is out. On the Your sounds page it
+checks that file IDs and names are listed to try before anything is added, that the name index
+loads only on a name search and only for this client, that a sound's kit family is offered
+after it is added, and that a sound can be renamed. The name search is compared with a
+plain line-by-line search, and the find box is checked to search a moment after typing stops
+and to keep the cursor.
 Run: python tests/test_panel.py
 """
 import os
@@ -60,9 +65,20 @@ local dialog = {
 function LibStub(name)
     if name == "AceConfigRegistry-3.0" then return registry end
     if name == "AceConfigDialog-3.0" then return dialog end
+    if name == "AceGUI-3.0" then return aceGUI end
 end
 spellNames = { [433] = "Food", [5004] = "Food", [430] = "Drink", [8613] = "Skinning", [7620] = "Fishing", [100] = "Charge" }
 C_Spell = { GetSpellName = function(id) return spellNames[id] end }
+-- The name index is a load-on-demand addon: loading it runs its file, if the test gave one.
+loadedAddons = {}
+namesFile = {}
+C_AddOns = {
+    GetAddOnMetadata = function() return "test" end,
+    LoadAddOn = function(name)
+        loadedAddons[#loadedAddons + 1] = name
+        if namesFile[name] then assert(loadfile(namesFile[name]))() end
+    end,
+}
 function fireSpell(e, unit, spellID)
     for _, f in ipairs(frames) do if f.events[e] then f.onEvent(f, e, unit, "cast", spellID) end end
 end
@@ -82,6 +98,71 @@ def load(preset=None, project=1):
         lua.execute(preset)
     lua.globals().fire("PLAYER_LOGIN")
     return lua, ns
+
+
+# A stand-in for AceGUI and its edit box. Fire does what AceConfigDialog does on Enter: it
+# hands the text to the option, then rebuilds the page, which releases and reacquires the box.
+ACE_GUI = r"""
+aceGUI = { types = {} }
+function aceGUI:RegisterWidgetType(name, constructor) self.types[name] = constructor end
+function aceGUI:Create(kind)
+    if kind ~= "EditBox" then
+        local w = self.types[kind]()
+        w:OnAcquire()
+        return w
+    end
+    local w = { type = "EditBox", fired = {}, focus = false, cursor = 0, text = "" }
+    w.editbox = {
+        HookScript = function(_, _, fn) w.onChanged = fn end,
+        GetText = function() return w.text end,
+        GetCursorPosition = function() return w.cursor end,
+        SetCursorPosition = function(_, n) w.cursor = n end,
+        SetFocus = function() w.focus = true end,
+    }
+    function w:OnAcquire() end
+    function w:OnRelease() self.focus = false end
+    function w:DisableButton(v) self.noButton = v end
+    function w:Fire(_, value)
+        self.fired[#self.fired + 1] = value
+        local find = options.args.custom.args.find
+        find.set(nil, value)
+        self:OnRelease()
+        self:OnAcquire()
+        self.text = find.get()
+        self.cursor = 0
+    end
+    return w
+end
+function typeInto(w, text)
+    w.text, w.cursor = text, #text
+    w.onChanged(w.editbox, true)
+end
+timers = {}
+function holdTimers() C_Timer.After = function(_, fn) timers[#timers + 1] = fn end end
+function runTimers()
+    local due = timers
+    timers = {}
+    for _, fn in ipairs(due) do fn() end
+end
+-- The plain search the fast one must agree with: every line, file name and own folder.
+function plainCount(query)
+    local words, total, own = {}, 0, ""
+    for w in string.gmatch(string.lower(query), "%S+") do words[#words + 1] = w end
+    for line in string.gmatch(JustQuietNames.names, "[^\n]+") do
+        if string.byte(line) == 64 then
+            own = string.match(line, "([^/@]*)$")
+        else
+            local key = own .. "/" .. string.match(line, "^(.*);%d+$")
+            local hit = true
+            for i = 1, #words do
+                if not string.find(key, words[i], 1, true) then hit = false break end
+            end
+            if hit then total = total + 1 end
+        end
+    end
+    return total
+end
+"""
 
 
 def opt(node, *path):
@@ -173,7 +254,15 @@ def main():
 
     # Your sounds: add through the page, then remove with its button
     custom = opt(o, "custom")
-    custom.args.add.set(None, "999999")
+    custom.args.find.set(None, "999999, 999998")
+    if g.muted[999999] or opt(custom, "f999999") is None or opt(custom, "fp999998") is None:
+        fails.append("typing file IDs did not list them to try first, or added them at once")
+    if g.count(g.loadedAddons):
+        fails.append("typing file IDs loaded the name index")
+    opt(custom, "f999998").set(None, False)
+    custom.args.addPicked.func(None)
+    if opt(custom, "f999999") is not None or s.custom[999998] is not None:
+        fails.append("Add ticked sounds left its rows, or added an unticked sound")
     if not g.muted[999999] or opt(custom, "c999999") is None:
         fails.append("adding a sound on the Your sounds page did not mute it or show a row")
     else:
@@ -290,6 +379,59 @@ def main():
     opt(g3.options, "general", "volume").set(None, 1.0)
     if cue(g3, "UNIT_SPELLCAST_SUCCEEDED", "player", 430):
         fails.append("a cue replayed at Volume 100%")
+
+    # Find by name (Forever): the index loads on the first name search, for this client only.
+    s3 = g3.JustQuietSettings
+    custom3 = opt(g3.options, "custom")
+    g3.namesFile["JustQuiet_Names_Forever"] = os.path.join(ROOT, "JustQuiet_Names_Forever", "Names.lua")
+    if g3.count(g3.loadedAddons):
+        fails.append("the name index loaded before any name search")
+    custom3.args.find.set(None, "Tiger  ATTACKA")
+    if list(g3.loadedAddons.values()) != ["JustQuiet_Names_Forever"]:
+        fails.append(f"a name search loaded {list(g3.loadedAddons.values())}")
+    row = opt(custom3, "f562394")
+    if row is None or "mtigerattacka" not in row.name or row.get() or s3.custom[562394] is not None:
+        fails.append("a name search did not list the match unticked and unadded")
+    else:
+        row.set(None, True)
+        custom3.args.addPicked.func(None)
+        if s3.custom[562394] is not True or s3.names[562394] != "mtigerattacka":
+            fails.append("a ticked search result was not added with its file name")
+        mine = opt(custom3, "c562394")
+        if mine is None or "mtigerattacka" not in mine.name:
+            fails.append("an added sound is not shown by its file name")
+        family = [opt(custom3, "f" + str(i)) for i in (562385, 562386, 562393)]
+        if any(f is None or not f.get() for f in family) or opt(custom3, "f562394") is not None:
+            fails.append("the added sound's kit family was not offered, ticked")
+        custom3.args.addPicked.func(None)
+        if not all(s3.custom[i] for i in (562385, 562386, 562393)) or custom3.args.addPicked.hidden() is not True:
+            fails.append("adding the family did not add all of it and clear the results")
+        if not opt(custom3, "t562394").hidden() or not opt(custom3, "t562385").hidden():
+            fails.append("a name box is open before Rename is pressed")
+        opt(custom3, "n562394").func(None)
+        if opt(custom3, "t562394").hidden() or not opt(custom3, "t562385").hidden():
+            fails.append("Rename did not open the name box under its own row only")
+        opt(custom3, "t562394").set(None, "  Tiger bite ")
+        if "Tiger bite" not in opt(custom3, "c562394").name or not opt(custom3, "t562394").hidden():
+            fails.append("renaming a sound did not change its row and close the name box")
+        if opt(custom3, "t562394").get() != "Tiger bite":
+            fails.append("the name box does not start from the sound's current name")
+        opt(custom3, "n562394").func(None)
+        opt(custom3, "t562394").set(None, "")
+        if "mtigerattacka" not in opt(custom3, "c562394").name:
+            fails.append("clearing a sound's name did not bring back its file name")
+        opt(custom3, "r562394").func(None)
+        if s3.custom[562394] is not None or s3.names[562394] is not None or s3.labels[562394] is not None:
+            fails.append("Remove left the sound's names behind")
+    custom3.args.find.set(None, "nosuchsoundname")
+    if "No sound" not in custom3.args.note.name() or not custom3.args.addPicked.hidden():
+        fails.append("a search with no match did not say so")
+    custom3.args.find.set(None, "tiger")
+    if g3.count(g3.loadedAddons) != 1 or "Showing 25 of" not in custom3.args.note.name():
+        fails.append(f"a broad search reloaded the index or did not cap its results: {custom3.args.note.name()}")
+    g3.SlashCmdList.JUSTQUIET("add 111111 222222")
+    if not (s3.custom[111111] and s3.custom[222222]):
+        fails.append("/jq add did not take several IDs")
     # Retail casts with the newer fishing sound; the countdown tick is a named interface kit
     lua4, _ = load(project=1)
     g4 = lua4.globals()
@@ -301,6 +443,168 @@ def main():
     g4.hooks.PlaySound(25477)
     if len(g4.played) != before + 1 or opt(g4.options, "sounds_hands", "s567474") is None:
         fails.append("the countdown tick is not listed or not replayed quieter")
+    # Retail asks for its own index; when the folder is missing the page says so.
+    custom4 = opt(g4.options, "custom")
+    custom4.args.find.set(None, "tiger")
+    if list(g4.loadedAddons.values()) != ["JustQuiet_Names_Retail"] or "missing or switched off" not in custom4.args.note.name():
+        fails.append("Retail did not ask for its own name index, or did not report it missing")
+
+    # The fast name search agrees with a plain one, and higher folders do not count as matches.
+    lua5, ns5 = load(ACE_GUI, project=18)
+    g5 = lua5.globals()
+    g5.namesFile["JustQuiet_Names_Forever"] = os.path.join(ROOT, "JustQuiet_Names_Forever", "Names.lua")
+    custom5 = opt(g5.options, "custom")
+    find5 = custom5.args.find
+
+    def found(query):
+        find5.set(None, query)
+        note = custom5.args.note.name()
+        if note.startswith("Showing"):
+            return int(note.split()[3])
+        if note.startswith("No sound"):
+            return 0
+        return int(note.split()[0])
+
+    for query in ("tiger", "eat", "creature", "sound", "tiger stand", "ambience ghoststate",
+                  "gluescreen wrath", "a", "e 1", "zzzqqq", "wrath_login_4", "2a"):
+        got = found(query)  # the first search loads the index
+        want = g5.plainCount(query)
+        if got != want:
+            fails.append(f"name search for {query!r} found {got}, a plain search {want}")
+    if found("gluescreen wrath") != 4 or found("ambience ghoststate") != 1:
+        fails.append("a word in the sound's own folder did not count")
+    if found("creature") > 2000:
+        fails.append(f"a higher folder counted as a match: creature found {found('creature')}")
+    find5.set(None, "")
+
+    # The find box: searches a moment after typing stops, and keeps the cursor.
+    if find5.dialogControl != "JustQuietSearchBox":
+        fails.append("the find box is not the live search box")
+    else:
+        g5.holdTimers()
+        box = g5.aceGUI.Create(g5.aceGUI, find5.dialogControl)
+        if box.noButton is not True:
+            fails.append("the live search box still shows its OK button")
+        g5.typeInto(box, "t")
+        g5.runTimers()
+        if g5.count(box.fired):
+            fails.append("the find box searched on a single letter")
+        g5.typeInto(box, "ti")
+        g5.typeInto(box, "tiger ")
+        g5.runTimers()
+        if list(box.fired.values()) != ["tiger "]:
+            fails.append(f"the find box searched {list(box.fired.values())}, not once after typing stopped")
+        if box.text != "tiger " or box.cursor != 6 or not box.focus or opt(custom5, "f562394") is None:
+            fails.append("after a live search the box lost its text, cursor or focus, or shows no results")
+        box.text = "x"
+        box.onChanged(box.editbox, False)
+        g5.runTimers()
+        if g5.count(box.fired) != 1:
+            fails.append("a change the player did not type started a search")
+        box.text = "tiger "
+        g5.typeInto(box, "")
+        g5.runTimers()
+        if g5.count(box.fired) != 2 or not custom5.args.addPicked.hidden():
+            fails.append("emptying the find box did not clear the results")
+        g5.typeInto(box, "tiger")
+        g5.runTimers()
+        g5.typeInto(box, "t")
+        g5.runTimers()
+        if not custom5.args.addPicked.hidden() or box.text != "t":
+            fails.append("results stayed under a find box cut back to one letter")
+        fired = g5.count(box.fired)
+        g5.typeInto(box, "tiger")
+        box.OnRelease(box)
+        g5.runTimers()
+        if g5.count(box.fired) != fired:
+            fails.append("a find box that left the page still searched")
+        # A listed sound this client never plays cannot be added.
+        other = 644225  # listed, Retail only
+        if g5.muted[other]:
+            fails.append("644225 is no longer Retail only: pick another sound for this test")
+        else:
+            find5.set(None, str(other))
+            row = opt(custom5, "f" + str(other))
+            if not row.disabled() or row.get() or "not played" not in row.name:
+                fails.append("a sound this client never plays is offered for adding")
+            custom5.args.addPicked.func(None)
+            if "Tick at least one" not in custom5.args.note.name():
+                fails.append("Add claimed to add a sound this client never plays")
+        # A file ID added before any name search still gets its name and family.
+        lua7, _ = load(project=18)
+        g7 = lua7.globals()
+        g7.namesFile["JustQuiet_Names_Forever"] = os.path.join(ROOT, "JustQuiet_Names_Forever", "Names.lua")
+        custom7 = opt(g7.options, "custom")
+        custom7.args.find.set(None, "562394")
+        if g7.count(g7.loadedAddons):
+            fails.append("typing a file ID loaded the name index")
+        custom7.args.addPicked.func(None)
+        if g7.JustQuietSettings.names[562394] != "mtigerattacka" or opt(custom7, "f562385") is None:
+            fails.append("a sound added by file ID got no file name or no family offer")
+
+    # UX: each category page has the category's own checkbox, Reset this list is live only
+    # when there is a choice to clear, the General page says what Volume does, and search
+    # results JustQuiet already quiets are marked and cannot be added again.
+    lua6, _ = load()
+    g6 = lua6.globals()
+    s6 = g6.JustQuietSettings
+    paper6 = opt(g6.options, "sounds_paper")
+    general6 = opt(g6.options, "general")
+    whole = opt(paper6, "whole")
+    if whole.get() is not False or not paper6.args.reset.disabled():
+        fails.append("the paper page's category box is on by default, or Reset this list is live with nothing to clear")
+    whole.set(None, True)
+    if s6.categories.paper is not True or not opt(general6, "cat_paper").get():
+        fails.append("the category box on a page did not turn the category on")
+    whole.set(None, False)
+    if s6.categories.paper is not None:
+        fails.append("a category choice matching Coverage was stored")
+    opt(paper6, "s567440").set(None, True)
+    if paper6.args.reset.disabled():
+        fails.append("Reset this list stays greyed with a per-sound choice")
+    note6 = general6.args.volumeNote.name
+    if "25%" not in note6():
+        fails.append(f"the volume note does not give the level: {note6()}")
+    s6.volume = 100
+    if "plays normally" not in note6():
+        fails.append("the volume note does not say 100% changes nothing")
+    s6.volume = 25
+    if not opt(general6, "cat_paper").name.startswith("Paper, pages and writing") \
+            or not any(c.isdigit() for c in opt(general6, "cat_paper").name):
+        fails.append("the category checkbox does not show its size")
+    custom6 = opt(g6.options, "custom")
+    if not custom6.args.off.hidden() or not paper6.args.off.hidden():
+        fails.append("the JustQuiet is off note shows while JustQuiet is on")
+    s6.enabled = False
+    if custom6.args.off.hidden() or paper6.args.off.hidden() or not custom6.args.find.disabled():
+        fails.append("pages do not say JustQuiet is off while their controls are greyed")
+    s6.enabled = True
+    if custom6.args.none.hidden():
+        fails.append("an empty Your sounds page does not say so")
+    custom6.args.find.set(None, "567440 999997")
+    on, new = opt(custom6, "f567440"), opt(custom6, "f999997")
+    if "already quieted" not in on.name or not on.disabled() or on.get() or not new.get() or new.disabled():
+        fails.append("a result JustQuiet already quiets is not marked, or a new one is not ticked")
+    custom6.args.addPicked.func(None)
+    if s6.custom[999997] is not True or s6.custom[567440] is not None or not custom6.args.none.hidden():
+        fails.append("Add ticked sounds added a covered sound, missed the new one, or left the empty note")
+    custom6.args.find.set(None, "999997")
+    if "nothing to add" not in custom6.args.note.name():
+        fails.append("searching only for covered sounds does not say so")
+    opt(custom6, "r999997").func(None)
+    again = opt(custom6, "f999997")
+    if "already quieted" in again.name or again.disabled():
+        fails.append("a result stays marked already quieted after its sound is removed")
+    again.set(None, True)
+    custom6.args.addPicked.func(None)
+    opt(custom6, "c999997").set(None, False)
+    custom6.args.find.set(None, "999997")
+    if "already quieted" in opt(custom6, "f999997").name:
+        fails.append("a sound the player unticked is marked already quieted")
+    custom6.args.find.set(None, "1e3")
+    if opt(custom6, "f1000") is not None:
+        fails.append("1e3 was read as file ID 1000")
+    custom6.args.find.set(None, "")
 
     # a sound the player added that is now on the list
     listed = ns.SOUNDS[1][1]

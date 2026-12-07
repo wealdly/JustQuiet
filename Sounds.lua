@@ -271,6 +271,7 @@ ns.SOUNDS = {
     { 1780681, "breath", "Pug: panting", 3, "mon_pug_dog_panting_03" },
     { 1780132, "nose", "Pug: sniff", 3, "mon_pug_dog_sniff_01" },
     { 1780134, "nose", "Pug: sniff", 3, "mon_pug_dog_sniff_02" },
+    { 562388, "breath", "Tiger and saber cat: idle growl", 3, "mtigerstand2a" },
     { 562399, "breath", "Tiger cub: yawn", 3, "pet_tigercub_yawn" },
     { 643541, "nose", "Virmen: snort", 3, "mon_verming_snorts_01" },
     { 643543, "nose", "Virmen: snort", 3, "mon_verming_snorts_02" },
