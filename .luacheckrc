@@ -5,7 +5,7 @@ globals = { "JustQuietSettings", "SLASH_JUSTQUIET1", "SLASH_JUSTQUIET2", "SlashC
     "JustQuiet_OnAddonCompartmentClick" }
 read_globals = {
     "LibStub", "SOUNDKIT",
-    "C_AddOns", "C_Sound", "C_Timer", "CreateFrame", "hooksecurefunc", "PlaySoundFile",
+    "C_AddOns", "C_Sound", "C_Spell", "C_Timer", "CreateFrame", "hooksecurefunc", "PlaySoundFile",
     "WOW_PROJECT_CAMELOT", "WOW_PROJECT_ID", "WOW_PROJECT_MAINLINE",
-    "issecretvalue", "MuteSoundFile", "strlower", "strtrim", "UnmuteSoundFile",
+    "GetSpellInfo", "issecretvalue", "MuteSoundFile", "strlower", "strtrim", "UnmuteSoundFile",
 }

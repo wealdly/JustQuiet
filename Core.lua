@@ -6,7 +6,8 @@
 -- interface asks for a sound kit through PlaySound, the original call is silent (its file is
 -- muted), so the hook lifts that kit's muted files, replays the kit with a volume override and
 -- mutes them again, all in the same instant. Sounds the game engine plays without PlaySound
--- (item pickup on the cursor, creatures) never reach the hook, so they stay silent instead.
+-- (item pickup on the cursor, creatures) never reach the hook, so they stay silent instead. A few
+-- of the player's own actions are the exception: see Action cues below.
 local ADDON_NAME, ns = ...
 ns.KIT_FILES = ns.KIT_FILES or {} -- a client without sound kit data: mute only
 local ADDON_VERSION = C_AddOns and C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version") or "dev"
@@ -34,6 +35,10 @@ local soundInfo = {} -- fileID -> entry from ns.SOUNDS
 local mutedByUs      -- fileID -> true, saved so a /reload can undo mutes the player removed
 local ownCall = false
 local replaying = false
+local fishing = false -- the player's fishing line is out
+-- The bobber splash. The game does not say whose bobber splashed, so these are left to play
+-- while the player's own line is out, to keep the bite audible, and are muted otherwise.
+local WHILE_FISHING = { [568970] = true, [569044] = true, [569285] = true, [569816] = true }
 
 for _, files in pairs(ns.KIT_FILES) do
     for _, fileID in ipairs(files) do onClient[fileID] = true end
@@ -103,7 +108,9 @@ local function ApplyMutes()
     if s.enabled and volume < 1 then
         for _, entry in ipairs(ns.SOUNDS) do
             local fileID = entry[1]
-            if OnThisClient(fileID) and IsSoundOn(fileID) then fileLevel[fileID] = volume end
+            if OnThisClient(fileID) and IsSoundOn(fileID) and not (fishing and WHILE_FISHING[fileID]) then
+                fileLevel[fileID] = volume
+            end
         end
         for fileID, on in pairs(s.custom) do
             if on then fileLevel[fileID] = volume end
@@ -204,6 +211,106 @@ hooksecurefunc("UnmuteSoundFile", function(fileID)
     SetFileMuted(fileID, true)
 end)
 
+-- Action cues ---------------------------------------------------------------------------
+-- The game engine plays these sounds itself, so the PlaySound hook never sees them. For the
+-- player's own action a spellcast event marks the moment, and the sound's kit is replayed at
+-- the chosen level instead of staying silent. Other players' stay silent: a replay has no
+-- position in the world, so theirs would sound as if it came from the player. Spells are
+-- matched by name, read from one known spell ID, because every food, rank and expansion has
+-- its own ID. The first listed file this client plays picks the kit.
+local ACTION_CUES = {
+    { event = "UNIT_SPELLCAST_SUCCEEDED", spells = { 433, 44166, 170906 }, files = { 567525 } }, -- Food, Refreshment, Food & Drink
+    { event = "UNIT_SPELLCAST_SUCCEEDED", spells = { 430 }, files = { 567492 } },                -- Drink
+    { event = "UNIT_SPELLCAST_START", spells = { 8613 }, files = { 567454 } },                   -- Skinning
+    { event = "UNIT_SPELLCAST_CHANNEL_START", spells = { 7620 }, files = { 3610663, 569807 } },  -- Fishing
+}
+local FISHING_SPELL = 7620
+local cueKit = {}    -- event -> spell name -> soundKitID
+local ownAction = {} -- fileID -> true for files replayed on the player's own action
+local fishingName    -- the Fishing spell's name on this client
+
+local function SpellName(spellID)
+    local ok, name
+    if C_Spell and C_Spell.GetSpellName then
+        ok, name = pcall(C_Spell.GetSpellName, spellID)
+    elseif GetSpellInfo then
+        ok, name = pcall(GetSpellInfo, spellID)
+    end
+    if not ok or (issecretvalue and issecretvalue(name)) then return nil end
+    if type(name) == "string" then return name end
+end
+
+-- The kit to replay for a file: the one with the fewest listed files (lowest ID on a tie), so
+-- the game has the least to choose between.
+local function KitForFile(fileID)
+    local best, bestCount
+    for kit, files in pairs(ns.KIT_FILES) do
+        for _, id in ipairs(files) do
+            if id == fileID then
+                local count = #files
+                if not best or count < bestCount or (count == bestCount and kit < best) then
+                    best, bestCount = kit, count
+                end
+                break
+            end
+        end
+    end
+    return best
+end
+
+local function BuildActionCues()
+    fishingName = SpellName(FISHING_SPELL)
+    for _, cue in ipairs(ACTION_CUES) do
+        local kit
+        for _, fileID in ipairs(cue.files) do
+            kit = KitForFile(fileID)
+            if kit then break end
+        end
+        if kit then
+            local names = cueKit[cue.event]
+            if not names then
+                names = {}
+                cueKit[cue.event] = names
+            end
+            local found = false
+            for _, spellID in ipairs(cue.spells) do
+                local name = SpellName(spellID)
+                if name then
+                    names[name] = kit
+                    found = true
+                end
+            end
+            if found then
+                for _, fileID in ipairs(ns.KIT_FILES[kit]) do ownAction[fileID] = true end
+            end
+        end
+    end
+end
+
+local function SetFishing(value)
+    if fishing == value then return end
+    fishing = value
+    ApplyMutes()
+end
+
+-- A spellcast event for the player. Other units are ignored.
+local function OnPlayerSpell(event, unit, spellID)
+    -- A secret value may not be compared or tested, so each is checked before it is used.
+    if issecretvalue and issecretvalue(unit) then return end
+    if unit ~= "player" then return end
+    if event == "UNIT_SPELLCAST_CHANNEL_STOP" then
+        SetFishing(false) -- any channel ending: the line is in. The spell is not needed.
+        return
+    end
+    if spellID == nil or (issecretvalue and issecretvalue(spellID)) then return end
+    local name = SpellName(spellID)
+    if not name then return end
+    if event == "UNIT_SPELLCAST_CHANNEL_START" then SetFishing(name == fishingName) end
+    local names = cueKit[event]
+    local kit = names and names[name]
+    if kit then Replay(kit) end
+end
+
 -- Options -------------------------------------------------------------------------------
 -- Built with AceConfig, as in JustAC and JustJunk. AddToBlizOptions draws a canvas page and
 -- registers no Settings entries. That matters: on a mouse click an action button looks up
@@ -246,7 +353,7 @@ local QUIETER_TAG = "  |cff80c0ff(quieter)|r"
 
 local function SoundLabel(fileID, name)
     local label = name or ("Sound " .. tostring(fileID))
-    if playsQuieter[fileID] then label = label .. QUIETER_TAG end
+    if playsQuieter[fileID] or ownAction[fileID] then label = label .. QUIETER_TAG end
     return label
 end
 
@@ -255,6 +362,10 @@ local function SoundTooltip(fileID, fileName)
     if fileName then tooltip = tooltip .. " (" .. fileName .. ")" end
     if playsQuieter[fileID] then
         return tooltip .. ".\n\nPlays at your Volume setting when the interface plays it."
+    elseif WHILE_FISHING[fileID] then
+        return tooltip .. ".\n\nSilenced unless your own fishing line is out, so you still hear your bite. While you fish it plays at full volume, from other players too.\n\n|cffffd100In testing.|r"
+    elseif ownAction[fileID] then
+        return tooltip .. ".\n\nPlays at your Volume setting when you do this yourself. From other players it is silenced.\n\n|cffffd100In testing:|r this may play late, twice or not at all."
     elseif not fileName then
         return tooltip .. ".\n\nSilenced whenever Volume is below 100%."
     end
@@ -305,7 +416,7 @@ local function BuildCategoryGroup(cat, order)
         intro = {
             type = "description", order = 1, fontSize = "medium",
             name = cat.tooltip .. "\n\nUntick a sound to leave it alone. Your choices here win over the category checkbox."
-                .. " Sounds marked" .. QUIETER_TAG .. " play at your Volume setting when the interface plays them; the others are silenced below 100%.\n",
+                .. " Sounds marked" .. QUIETER_TAG .. " play at your Volume setting when the interface plays them or you do them yourself; the others are silenced below 100%.\n",
         },
         reset = {
             type = "execute", order = 2, name = "Reset this list",
@@ -442,7 +553,7 @@ local function BuildOptionsTable()
         },
         volume = {
             type = "range", order = 3, width = "double", name = "Volume",
-            desc = "How loud the chosen sounds play. 0% silences them.\n\nOnly sounds the interface plays, marked" .. QUIETER_TAG .. " on the category pages, can play quieter. All others are silenced below 100%.",
+            desc = "How loud the chosen sounds play. 0% silences them.\n\nOnly sounds the interface plays and a few of your own actions, marked" .. QUIETER_TAG .. " on the category pages, can play quieter. All others are silenced below 100%.",
             disabled = IsDisabled,
             min = 0, max = 1, step = 0.05, isPercent = true,
             get = function() return s.volume / 100 end,
@@ -536,7 +647,11 @@ end
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("PLAYER_LOGIN")
 frame:RegisterEvent("LOOT_CLOSED")
-frame:SetScript("OnEvent", function(_, event)
+frame:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
+frame:RegisterEvent("UNIT_SPELLCAST_START")
+frame:RegisterEvent("UNIT_SPELLCAST_CHANNEL_START")
+frame:RegisterEvent("UNIT_SPELLCAST_CHANNEL_STOP")
+frame:SetScript("OnEvent", function(_, event, unit, _, spellID)
     if event == "PLAYER_LOGIN" then
         if type(JustQuietSettings) ~= "table" then JustQuietSettings = {} end
         local s = JustQuietSettings
@@ -557,6 +672,7 @@ frame:SetScript("OnEvent", function(_, event)
             end
         end
         mutedByUs = s.muted
+        BuildActionCues()
         ApplyMutes()
         BuildOptionsPanel()
     elseif event == "LOOT_CLOSED" then
@@ -564,6 +680,8 @@ frame:SetScript("OnEvent", function(_, event)
         -- their own copy of UnmuteSoundFile, which the hook above cannot see.
         C_Timer.After(0, ReassertMutes)
         C_Timer.After(0.5, ReassertMutes)
+    else
+        OnPlayerSpell(event, unit, spellID)
     end
 end)
 

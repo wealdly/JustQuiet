@@ -42,16 +42,17 @@ Type **/jq** or open Options > AddOns > JustQuiet.
 - **Volume** sets how loud the chosen sounds play, starting at 25%.
 - **Coverage** picks one of the three levels above.
 - **Category checkboxes** add or remove a whole group on top of Coverage.
-- **Category pages** list every sound in a group by what you hear, such as "Spellbook: turn page". Each has its own checkbox and a **Play** button so you can hear it first. Sounds marked **(quieter)** play at your Volume setting when the interface plays them.
+- **Category pages** list every sound in a group by what you hear, such as "Spellbook: turn page". Each has its own checkbox and a **Play** button so you can hear it first. Sounds marked **(quieter)** play at your Volume setting when the interface plays them or you do them yourself.
 - **Your sounds** lists the sounds you added. Add more there by file ID or with **/jq add &lt;id&gt;**.
 - **Reset all** brings back the defaults. Your own sounds stay.
 
 ### Quieter or silent?
 
-Addons can play interface sounds at a lower volume, but most other sounds can only be switched off.
+JustQuiet plays a sound at your Volume setting wherever an addon can. That covers interface sounds and a few of your own actions. Most other sounds can only be switched off.
 
-- **Quieter:** the quest log, spellbook and map opening and closing, turning pages and quest text writing out (and talents on WoW Forever).
-- **Silent below 100%:** everything else, such as eating, drinking, emotes, picking up items, skinning and sounds in the world.
+- **Quieter:** the quest log, spellbook and map opening and closing, turning pages, quest text writing out, countdown ticks and the fishing reel-in (and talents on WoW Forever). Your own eating, drinking, skinning and fishing cast play quieter too.
+- **Silent unless you are fishing:** the bobber splash. It plays while your own line is out, so you still hear your bite, and is silent the rest of the time.
+- **Silent below 100%:** everything else, such as other players eating, drinking and fishing, emotes, picking up items and sounds in the world.
 
 To get a silenced sound back, untick it or its category. Setting Volume to 100% brings them all back.
 

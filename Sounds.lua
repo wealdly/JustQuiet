@@ -8,6 +8,7 @@ ns.SOUND_GROUPS = { "Interface and items", "Characters", "Creatures", "World", "
 
 ns.SOUNDS = {
     { 1045703, "rustle", "Bag sorting", 1, "ui_bagsorting_01" },
+    { 567474, "hands", "Countdown tick", 1, "ui_battlegroundcountdown_timer" },
     { 567615, "paper", "Crinkling paper", 1, "usecrinklingpaper" },
     { 567492, "mouth", "Drinking", 1, "idrinking1" },
     { 567525, "eating", "Eating", 1, "ieating1" },
@@ -517,6 +518,14 @@ ns.SOUNDS = {
     { 6907810, "eating", "Feast", 5, "feast_aurastart_loop_6907810" },
     { 6907812, "eating", "Feast", 5, "feast_aurastart_loop_6907812" },
     { 6907814, "eating", "Feast", 5, "feast_aurastart_loop_6907814" },
+    { 569816, "drip", "Fishing: bobber splash", 5, "fishbite" },
+    { 569285, "drip", "Fishing: bobber splash", 5, "fishingbobber_ver2_1" },
+    { 568970, "drip", "Fishing: bobber splash", 5, "fishingbobber_ver2_2" },
+    { 569044, "drip", "Fishing: bobber splash", 5, "fishingbobber_ver2_3" },
+    { 569807, "drip", "Fishing: cast", 5, "fishcast" },
+    { 3610663, "drip", "Fishing: cast", 5, "fishing_cast_oneshot_3610663" },
+    { 3610665, "drip", "Fishing: cast", 5, "fishing_cast_oneshot_3610665" },
+    { 569808, "drip", "Fishing: reel in", 5, "fishreelin" },
     { 612294, "mouth", "Monk: drink brew", 5, "spell_mk_brew_drink01" },
     { 613908, "mouth", "Monk: drink tea", 5, "spell_mk_tea_drink01" },
 }

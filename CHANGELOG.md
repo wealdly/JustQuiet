@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-06
+
+### Sounds
+
+- **Other players' fishing goes silent (in testing).** The fishing cast, reel-in and bobber splash join Dripping water. Other players' casts and reel-ins are silenced. The bobber splash is silenced too, except while your own line is out, so you still hear your bite.
+- **Your own actions play quieter (in testing).** Your own eating, drinking and skinning now play at your Volume setting instead of going silent, and so do your fishing cast and reel-in. From other players they are silent.
+- **Countdown tick (in testing).** The countdown tick joins Whistling, clapping and ticking and plays at your Volume setting.
+
 ## [1.1.0] - 2026-12-06
 
 ### Sounds

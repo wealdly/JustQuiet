@@ -511,3 +511,12 @@ file_id,category,clients,path,note
 6366404,hiss,retail,sound/emitters/11.1amb-ringingdeeps-rocketdrillstation-airbrakehiss-periodic_5_6366404.ogg,
 6366406,hiss,retail,sound/emitters/11.1amb-ringingdeeps-rocketdrillstation-airbrakehiss-periodic_6_6366406.ogg,
 6366408,hiss,retail,sound/emitters/11.1amb-ringingdeeps-rocketdrillstation-airbrakehiss-periodic_7_6366408.ogg,
+569807,drip,retail+forever,sound/spells/tradeskills/fishcast.ogg,Fishing: cast
+3610663,drip,retail,sound/spell/fishing_cast_oneshot_3610663.ogg,Fishing: cast
+3610665,drip,retail,sound/spell/fishing_cast_oneshot_3610665.ogg,Fishing: cast
+569808,drip,retail+forever,sound/spells/tradeskills/fishreelin.ogg,Fishing: reel in
+567474,hands,retail+forever,sound/interface/ui_battlegroundcountdown_timer.ogg,Countdown tick
+568970,drip,retail+forever,sound/spells/fishingbobber_ver2_2.ogg,Fishing: bobber splash
+569044,drip,retail+forever,sound/spells/fishingbobber_ver2_3.ogg,Fishing: bobber splash
+569285,drip,retail+forever,sound/spells/fishingbobber_ver2_1.ogg,Fishing: bobber splash
+569816,drip,forever,sound/spells/tradeskills/fishbite.ogg,Fishing: bobber splash

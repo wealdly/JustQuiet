@@ -45,7 +45,7 @@ ns.CATEGORIES = {
     {
         key = "drip",
         label = "Dripping water",
-        tooltip = "Water, oil and other drips in caves and buildings. Drips mixed into a whole cave's ambience are not included.",
+        tooltip = "Water, oil and other drips in caves and buildings. Drips mixed into a whole cave's ambience are not included. Also the fishing cast, reel-in and bobber splash.",
         tier = 3,
     },
     {
@@ -57,7 +57,7 @@ ns.CATEGORIES = {
     {
         key = "hands",
         label = "Whistling, clapping and ticking",
-        tooltip = "The whistle and clap emotes, knuckle cracking and a ticking clock.",
+        tooltip = "The whistle and clap emotes, knuckle cracking, a ticking clock and countdown ticks.",
         tier = 3,
     },
 }
