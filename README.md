@@ -51,15 +51,35 @@ JustQuiet plays a sound at your Volume setting wherever an addon can. That cover
 sounds and a few of your own actions. Most other sounds can only be switched off.
 
 - **Quieter:** the quest log, spellbook and map opening and closing, turning pages, quest text
-  writing out, countdown ticks and the fishing reel-in (and talents on WoW Forever). Your own
-  eating, drinking, skinning and fishing cast play quieter too.
-- **Silent unless you are fishing:** the bobber splash. It plays while your own line is out, so
-  you still hear your bite, and is silent the rest of the time.
+  writing out and countdown ticks (and talents on WoW Forever). Your own eating, drinking and
+  skinning play quieter too, and the fishing cast and reel-in if you tick them.
+- **Never muted unless you tick it:** the fishing cast, reel-in and bobber splash, since they
+  tell you what your line is doing. Coverage and category checkboxes leave them alone. If you tick
+  the bobber splash yourself, it still plays while your own line is out.
 - **Silent below 100%:** everything else, such as other players eating, drinking and fishing,
   emotes, picking up items and sounds in the world.
 
 To get a silenced sound back, untick it or its category. Setting Volume to 100% brings them all
 back.
+
+## Fishing
+
+The **Fishing** page has three options that apply only while your own line is out, so your bite
+stands out. Coverage never turns them on; the Fishing checkbox turns on all three, or pick them
+one by one.
+
+- **Mute other splashing** silences characters and creatures wading through or dropping into
+  water nearby, which can sound like a bite.
+- **Turn down water and other ambience** lowers the game's Ambience volume, which carries the
+  sound of the water.
+- **Turn down music** lowers the game's Music volume.
+
+A slider sets how loud ambience and music play while you fish. Your own volume settings are put
+back when your line comes in. These options are in testing.
+
+The page also lists the cast, reel-in and bobber splash. They tell you what your line is doing,
+so Coverage and the Fishing checkbox never mute them, and each carries a warning. Only their own
+checkboxes mute them.
 
 ## Adding your own sounds
 
@@ -90,7 +110,8 @@ search or add there. If you switch it off, adding by file ID still works.
 
 ## Notes
 
-- Your volume settings and all other sounds stay the same.
+- Your volume settings and all other sounds stay the same, unless you turn on the fishing
+  options, which change Ambience and Music only while your line is out.
 - Removing JustQuiet? Untick Enable JustQuiet first. If you only disable it in the AddOns list,
   its sounds stay muted until you restart the game.
 - Some auto-loot addons unmute sounds while you loot, which can undo a mute for a moment.

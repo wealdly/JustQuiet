@@ -45,7 +45,7 @@ function fire(event) for _, f in ipairs(frames) do if f.onEvent and f.events[eve
 
 
 def expected(client, coverage):
-    tiers = {"eating": 1, "mouth": 1, "nose": 2, "breath": 2, "paper": 3, "rustle": 3, "drip": 3, "hiss": 3, "hands": 3}
+    tiers = {"eating": 1, "mouth": 1, "nose": 2, "breath": 2, "paper": 3, "rustle": 3, "drip": 3, "fishing": 4, "hiss": 3, "hands": 3}
     out = set()
     with open(os.path.join(ROOT, "Data", "sounds.csv"), encoding="utf-8") as fh:
         for row in csv.DictReader(fh):

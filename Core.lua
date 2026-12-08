@@ -11,6 +11,9 @@
 local ADDON_NAME, ns = ...
 ns.KIT_FILES = ns.KIT_FILES or {} -- a client without sound kit data: mute only
 local ADDON_VERSION = C_AddOns and C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version") or "dev"
+-- Interface text. Locale.lua makes ns.L and the Locales files fill it for the game's language;
+-- a text with no translation reads as itself.
+local L = ns.L or setmetatable({}, { __index = function(_, key) return key end })
 
 local MuteSoundFile = MuteSoundFile
 local UnmuteSoundFile = UnmuteSoundFile
@@ -26,7 +29,7 @@ local tonumber = tonumber
 local PREFIX = "|cff00ff00JustQuiet|r"
 local DEFAULT_VOLUME = 25
 local DEFAULT_COVERAGE = 2
-local COVERAGE_NAMES = { "Strongest triggers", "Common triggers", "Everything on the list" }
+local COVERAGE_NAMES = { L["Strongest triggers"], L["Common triggers"], L["Everything on the list"] }
 
 local fileLevel = {} -- fileID -> level (0..1) for files below 100%
 local kitLevel = {}  -- soundKitID -> level for kits that play a muted file
@@ -39,6 +42,36 @@ local fishing = false -- the player's fishing line is out
 -- The bobber splash. The game does not say whose bobber splashed, so these are left to play
 -- while the player's own line is out, to keep the bite audible, and are muted otherwise.
 local WHILE_FISHING = { [568970] = true, [569044] = true, [569285] = true, [569816] = true }
+-- Fishing sounds that tell the player what their line is doing: the cast, the reel-in and the
+-- bobber splash. Neither Coverage nor a category checkbox ever mutes them, only their own.
+local OWN_CHECKBOX = { [569807] = true, [3610663] = true, [3610665] = true, [569808] = true }
+for fileID in pairs(WHILE_FISHING) do OWN_CHECKBOX[fileID] = true end
+-- Splashes that are easy to take for a bite: characters and creatures wading through shallow
+-- water or dropping into it. Muted only while the player's line is out, and only if they ask.
+local SPLASH_FILES = {
+    540249, 540250, 540251, 540252, 540253, 540254, 540255, 540256, 540257, 540258, 540259,
+    540260, 540261, 540262, 540263, -- wading footsteps
+    540231, 540232, 540233,         -- entering water
+}
+-- Game volume settings that can be turned down while the line is out: the Ambience one carries
+-- the sound of the water itself. What the player had is kept in settings.fishing.saved until
+-- it is put back, so a game that closes mid-cast is repaired at the next login.
+local DUCK_CVARS = { ambience = "Sound_AmbienceVolume", music = "Sound_MusicVolume" }
+
+local function ReadVolume(cvar)
+    local get = GetCVar
+    if C_CVar and C_CVar.GetCVar then get = C_CVar.GetCVar end
+    if not get then return nil end
+    local ok, value = pcall(get, cvar)
+    if not ok or (issecretvalue and issecretvalue(value)) then return nil end
+    return tonumber(value)
+end
+
+local function WriteVolume(cvar, value)
+    local set = SetCVar
+    if C_CVar and C_CVar.SetCVar then set = C_CVar.SetCVar end
+    if set then pcall(set, cvar, tostring(value)) end
+end
 
 for _, files in pairs(ns.KIT_FILES) do
     for _, fileID in ipairs(files) do onClient[fileID] = true end
@@ -54,13 +87,31 @@ if type(SOUNDKIT) == "table" then
         end
     end
 end
-for _, entry in ipairs(ns.SOUNDS) do
+-- Sound names are translated here, once. The list comes sorted by page group and English name;
+-- in another language it is sorted again by the translated name, keeping each group together.
+local relabelled = false
+for i, entry in ipairs(ns.SOUNDS) do
     soundInfo[entry[1]] = entry
+    local label = L[entry[3]]
+    if label ~= entry[3] then
+        entry[3] = label
+        relabelled = true
+    end
+    entry.index = i
+end
+if relabelled then
+    table.sort(ns.SOUNDS, function(a, b)
+        if a[4] ~= b[4] then return a[4] < b[4] end
+        if a[3] ~= b[3] then return a[3] < b[3] end
+        return a.index < b.index
+    end)
 end
 local categoryByKey = {}
 for _, cat in ipairs(ns.CATEGORIES) do
     categoryByKey[cat.key] = cat
+    cat.label, cat.tooltip = L[cat.label], L[cat.tooltip]
 end
+for i, name in ipairs(ns.SOUND_GROUPS or {}) do ns.SOUND_GROUPS[i] = L[name] end
 
 -- A listed sound this client actually plays (kit data decides; without it, assume yes).
 local function OnThisClient(fileID)
@@ -90,17 +141,71 @@ local function IsCategoryOn(key)
     return cat ~= nil and CoverageIncludes(cat)
 end
 
+-- What a sound does when the player has not chosen for it. The fishing sounds in OWN_CHECKBOX
+-- are muted only by their own checkbox.
+local function DefaultOn(fileID)
+    if OWN_CHECKBOX[fileID] then return false end
+    local entry = soundInfo[fileID]
+    return entry ~= nil and IsCategoryOn(entry[2])
+end
+
 local function IsSoundOn(fileID)
     local choice = GetSettings().sounds[fileID]
     if choice ~= nil then return choice end
-    local entry = soundInfo[fileID]
-    return entry ~= nil and IsCategoryOn(entry[2])
+    return DefaultOn(fileID)
+end
+
+-- Turn the chosen game volumes down while the line is out, and put them back afterwards.
+local function FishingOption(key)
+    local value = GetSettings().fishing[key]
+    if value ~= nil then return value end
+    return IsCategoryOn("fishing")
+end
+
+-- wrote: the level JustQuiet last set, per volume. If the game's value no longer matches it, the
+-- player moved the slider during the cast: their choice stands, and nothing is put back.
+local wrote, playerTook = {}, {}
+
+local function ApplyFishingVolumes(s)
+    local f = s.fishing
+    if not f then return end
+    local active = s.enabled and fishing
+    if not fishing then
+        for key in pairs(playerTook) do playerTook[key] = nil end
+    end
+    for key, cvar in pairs(DUCK_CVARS) do
+        local saved = f.saved[key]
+        if active and FishingOption(key) and not playerTook[key] then
+            local now = ReadVolume(cvar)
+            if wrote[key] ~= nil and now ~= nil and math.abs(now - wrote[key]) > 0.005 then
+                playerTook[key] = true
+                f.saved[key], wrote[key] = nil, nil
+            else
+                if saved == nil and now ~= nil then
+                    saved = now
+                    f.saved[key] = now
+                end
+                if saved ~= nil then
+                    local level = f.level / 100
+                    if level > saved then level = saved end -- never louder than the player had it
+                    if now ~= level then WriteVolume(cvar, level) end
+                    wrote[key] = level
+                end
+            end
+        elseif saved ~= nil and not playerTook[key] then
+            local now = ReadVolume(cvar)
+            local moved = wrote[key] ~= nil and now ~= nil and math.abs(now - wrote[key]) > 0.005
+            if not moved then WriteVolume(cvar, saved) end
+            f.saved[key], wrote[key] = nil, nil
+        end
+    end
 end
 
 -- Recompute levels from settings and bring the client's mutes in line with them.
 local function ApplyMutes()
     local s = GetSettings()
     if not s then return end
+    ApplyFishingVolumes(s)
     for k in pairs(fileLevel) do fileLevel[k] = nil end
     for k in pairs(kitLevel) do kitLevel[k] = nil end
 
@@ -115,6 +220,9 @@ local function ApplyMutes()
         for fileID, on in pairs(s.custom) do
             if on then fileLevel[fileID] = volume end
         end
+    end
+    if s.enabled and fishing and s.fishing and FishingOption("splashes") then
+        for _, fileID in ipairs(SPLASH_FILES) do fileLevel[fileID] = 0 end
     end
 
     for fileID in pairs(mutedByUs) do
@@ -321,8 +429,8 @@ local OPTIONS_NAME = "JustQuiet"
 local optionsTable
 
 local function OnOff(v)
-    if v then return "|cff00ff00on|r" end
-    return "|cffff0000off|r"
+    if v then return "|cff00ff00" .. L["on"] .. "|r" end
+    return "|cffff0000" .. L["off"] .. "|r"
 end
 
 local function GetAceLib(name)
@@ -349,27 +457,36 @@ local function RequestApply()
     end)
 end
 
-local QUIETER_TAG = "  |cff80c0ff(quieter)|r"
+local QUIETER_WORD = "|cff80c0ff" .. L["(quieter)"] .. "|r"
+local QUIETER_TAG = "  " .. QUIETER_WORD
 
 local function SoundLabel(fileID, name)
-    local label = name or ("Sound " .. tostring(fileID))
+    local label = name or (L["Sound %d"]:format(fileID))
     if playsQuieter[fileID] or ownAction[fileID] then label = label .. QUIETER_TAG end
+    if OWN_CHECKBOX[fileID] then label = label .. "  |cffff8040" .. L["(warning)"] .. "|r" end
     return label
 end
 
 local function SoundTooltip(fileID, fileName)
-    local tooltip = "Sound file " .. tostring(fileID)
+    local tooltip = L["Sound file %d"]:format(fileID)
     if fileName then tooltip = tooltip .. " (" .. fileName .. ")" end
-    if playsQuieter[fileID] then
-        return tooltip .. ".\n\nPlays at your Volume setting when the interface plays it."
-    elseif WHILE_FISHING[fileID] then
-        return tooltip .. ".\n\nSilenced unless your own fishing line is out, so you still hear your bite. While you fish it plays at full volume, from other players too.\n\n|cffffd100In testing.|r"
-    elseif ownAction[fileID] then
-        return tooltip .. ".\n\nPlays at your Volume setting when you do this yourself. From other players it is silenced.\n\n|cffffd100In testing:|r this may play late, twice or not at all."
-    elseif not fileName then
-        return tooltip .. ".\n\nSilenced whenever Volume is below 100%."
+    if OWN_CHECKBOX[fileID] and not WHILE_FISHING[fileID] then
+        tooltip = tooltip .. ".\n\n|cffff8040" .. L["Warning: this fishing sound tells you what your line is doing. Only its own checkbox mutes it; Coverage and the category checkbox never do."] .. "|r"
+        if playsQuieter[fileID] then
+            return tooltip .. "\n\n" .. L["Plays at your Volume setting when the interface plays it."]
+        end
+        return tooltip .. "\n\n" .. L["Plays at your Volume setting when you do this yourself. From other players it is silenced."]
     end
-    return tooltip .. ".\n\nSilenced whenever Volume is below 100%. The game plays this sound directly, so an addon cannot make it quieter."
+    if playsQuieter[fileID] then
+        return tooltip .. ".\n\n" .. L["Plays at your Volume setting when the interface plays it."]
+    elseif WHILE_FISHING[fileID] then
+        return tooltip .. ".\n\n|cffff8040" .. L["Warning: the bobber splash is how you hear a bite. Only its own checkbox mutes it; Coverage and the category checkbox never do."] .. "|r\n\n" .. L["Silenced unless your own fishing line is out, so you still hear your bite. While you fish it plays at full volume, from other players too."] .. "\n\n|cffffd100" .. L["In testing."] .. "|r"
+    elseif ownAction[fileID] then
+        return tooltip .. ".\n\n" .. L["Plays at your Volume setting when you do this yourself. From other players it is silenced."] .. "\n\n|cffffd100" .. L["In testing:"] .. "|r " .. L["This may play late, twice or not at all."]
+    elseif not fileName then
+        return tooltip .. ".\n\n" .. L["Silenced whenever Volume is below 100%."]
+    end
+    return tooltip .. ".\n\n" .. L["Silenced whenever Volume is below 100%."] .. " " .. L["The game plays this sound directly, so an addon cannot make it quieter."]
 end
 
 local function IsDisabled()
@@ -380,7 +497,7 @@ end
 local function OffNote()
     return {
         type = "description", order = 0.5, fontSize = "medium",
-        name = "|cffffd100JustQuiet is off.|r Turn on Enable JustQuiet on the General page to change these.\n ",
+        name = "|cffffd100" .. L["JustQuiet is off."] .. "|r " .. L["Turn on Enable JustQuiet on the General page to change these."] .. "\n ",
         hidden = function() return not IsDisabled() end,
     }
 end
@@ -545,18 +662,18 @@ local function AddSound(id)
     local s = GetSettings()
     local entry = soundInfo[id]
     if entry and not OnThisClient(id) then
-        return tostring(id) .. " is listed but not used on this game client."
+        return L["%d is listed but not used on this game client."]:format(id)
     elseif entry then
         s.sounds[id] = true
-        return tostring(id) .. " is already listed (" .. entry[3] .. "); it is now on."
+        return L["%d is already listed (%s); it is now on."]:format(id, entry[3])
     end
     s.custom[id] = true
     local name = NameOf(id)
     if name then
         s.names[id] = name
-        return "added " .. tostring(id) .. " (" .. name .. ")."
+        return L["Added %d (%s)."]:format(id, name)
     end
-    return "added " .. tostring(id) .. "."
+    return L["Added %d."]:format(id)
 end
 
 local function RemoveSound(id)
@@ -565,12 +682,12 @@ local function RemoveSound(id)
         s.custom[id] = nil
         s.labels[id] = nil
         s.names[id] = nil
-        return "removed " .. tostring(id) .. " from your sounds."
+        return L["Removed %d from your sounds."]:format(id)
     elseif soundInfo[id] then
         s.sounds[id] = false
-        return tostring(id) .. " is now left alone."
+        return L["%d is now left alone."]:format(id)
     end
-    return tostring(id) .. " is not on any list."
+    return L["%d is not on any list."]:format(id)
 end
 
 -- File IDs typed as text, separated by spaces or commas. Returns nil when any part is not one.
@@ -602,9 +719,56 @@ end
 
 local function PlayButton(fileID, order)
     return {
-        type = "execute", order = order, width = "half", name = "Play",
-        desc = "Hear this sound at full volume.",
+        type = "execute", order = order, width = "half", name = L["Play"],
+        desc = L["Hear this sound at full volume."],
         func = function() Preview(fileID) end,
+    }
+end
+
+-- The Fishing page also holds the options that apply while the player's own line is out.
+-- A choice that matches the Fishing category is not stored, so the option follows it.
+local function SetFishingOption(key, value)
+    if value == IsCategoryOn("fishing") then value = nil end
+    GetSettings().fishing[key] = value
+    RequestApply()
+end
+
+local function AddFishingArgs(args)
+    local f = GetSettings().fishing
+    args.whole.desc = L["Turns on the three options below together. The fishing sounds themselves are muted only by their own checkboxes."]
+    args.lineHeader = { type = "header", order = 4, name = L["While your line is out"] }
+    args.lineIntro = {
+        type = "description", order = 4.5, fontSize = "medium",
+        name = L["Cut the distractions so your own bite stands out. These apply only while your own fishing line is out and are undone when it comes in."] .. "\n",
+    }
+    args.splashes = {
+        type = "toggle", order = 5, width = "full", name = L["Mute other splashing"],
+        desc = L["Silences characters and creatures wading through or dropping into water nearby, which can sound like a bite."],
+        disabled = IsDisabled,
+        get = function() return FishingOption("splashes") end,
+        set = function(_, value) SetFishingOption("splashes", value) end,
+    }
+    args.ambience = {
+        type = "toggle", order = 6, width = "full", name = L["Turn down water and other ambience"],
+        desc = L["Lowers the game's Ambience volume, which carries the sound of the water. Your own setting is put back when your line comes in."],
+        disabled = IsDisabled,
+        get = function() return FishingOption("ambience") end,
+        set = function(_, value) SetFishingOption("ambience", value) end,
+    }
+    args.music = {
+        type = "toggle", order = 7, width = "full", name = L["Turn down music"],
+        desc = L["Lowers the game's Music volume. Your own setting is put back when your line comes in."],
+        disabled = IsDisabled,
+        get = function() return FishingOption("music") end,
+        set = function(_, value) SetFishingOption("music", value) end,
+    }
+    args.level = {
+        type = "range", order = 8, width = "double", name = L["Ambience and music while fishing"],
+        desc = L["How loud ambience and music play while your line is out. 0% silences them. Never louder than your own setting."],
+        disabled = function() return IsDisabled() or not (FishingOption("ambience") or FishingOption("music")) end,
+        min = 0, max = 1, step = 0.05, isPercent = true,
+        get = function() return f.level / 100 end,
+        set = function(_, value) f.level = math.floor(value * 100 + 0.5); RequestApply() end,
     }
 end
 
@@ -614,19 +778,19 @@ local function BuildCategoryGroup(cat, order)
         off = OffNote(),
         intro = {
             type = "description", order = 1, fontSize = "medium",
-            name = cat.tooltip .. "\n\nA sound's own checkbox wins over the category."
-                .. " Sounds marked" .. QUIETER_TAG .. " play at your Volume setting. The rest are silent below 100%.\n",
+            name = cat.tooltip .. "\n\n" .. L["A sound's own checkbox wins over the category."] .. " "
+                .. L["Sounds marked %s play at your Volume setting. The rest are silent below 100%%."]:format(QUIETER_WORD) .. "\n",
         },
         whole = {
-            type = "toggle", order = 2, width = "double", name = "All of " .. cat.label,
-            desc = "Turns the whole category on or off, the same as its checkbox on the General page. Sounds you ticked or unticked yourself keep your choice.",
+            type = "toggle", order = 2, width = "double", name = L["All of %s"]:format(cat.label),
+            desc = L["Turns the whole category on or off, the same as its checkbox on the General page. Sounds you ticked or unticked yourself keep your choice."],
             disabled = IsDisabled,
             get = function() return IsCategoryOn(cat.key) end,
             set = function(_, value) SetCategory(cat, value) end,
         },
         reset = {
-            type = "execute", order = 3, name = "Reset this list",
-            desc = "Clears your per-sound choices in this list, so every sound follows the category again.",
+            type = "execute", order = 3, name = L["Reset this list"],
+            desc = L["Clears your per-sound choices in this list, so every sound follows the category again."],
             disabled = function()
                 if IsDisabled() then return true end
                 for _, entry in ipairs(ns.SOUNDS) do
@@ -672,7 +836,7 @@ local function BuildCategoryGroup(cat, order)
                 disabled = IsDisabled,
                 get = function() return IsSoundOn(fileID) end,
                 set = function(_, value)
-                    if value == IsCategoryOn(cat.key) then
+                    if value == DefaultOn(fileID) then
                         s.sounds[fileID] = nil
                     else
                         s.sounds[fileID] = value
@@ -684,6 +848,7 @@ local function BuildCategoryGroup(cat, order)
         end
     end
     if count == 0 then return nil end
+    if cat.key == "fishing" then AddFishingArgs(args) end
     return { type = "group", order = order, name = cat.label, args = args }
 end
 
@@ -715,15 +880,15 @@ local function FillCustomArgs(args)
         }
         args["p" .. fileID] = PlayButton(fileID, row + 1)
         args["n" .. fileID] = {
-            type = "execute", order = row + 2, width = "half", name = "Rename",
-            desc = "Give this sound your own name.",
+            type = "execute", order = row + 2, width = "half", name = L["Rename"],
+            desc = L["Give this sound your own name."],
             disabled = IsDisabled,
             func = function()
                 if renameID == fileID then renameID = nil else renameID = fileID end
             end,
         }
         args["r" .. fileID] = {
-            type = "execute", order = row + 3, width = "half", name = "Remove",
+            type = "execute", order = row + 3, width = "half", name = L["Remove"],
             disabled = IsDisabled,
             func = function()
                 RemoveSound(fileID)
@@ -733,8 +898,8 @@ local function FillCustomArgs(args)
             end,
         }
         args["t" .. fileID] = {
-            type = "input", order = row + 4, width = "double", name = "New name",
-            desc = "Type a name and press Enter. Leave it empty to go back to the file name.",
+            type = "input", order = row + 4, width = "double", name = L["New name"],
+            desc = L["Type a name and press Enter. Leave it empty to go back to the file name."],
             disabled = IsDisabled,
             hidden = function() return renameID ~= fileID end,
             get = function() return s.labels[fileID] or "" end,
@@ -821,7 +986,7 @@ end
 local function ResultLabel(fileID)
     local entry = soundInfo[fileID]
     if entry then return entry[3] end
-    return NameOf(fileID) or ("Sound " .. tostring(fileID))
+    return NameOf(fileID) or (L["Sound %d"]:format(fileID))
 end
 
 function FillResultArgs(args)
@@ -832,13 +997,13 @@ function FillResultArgs(args)
         local fileID = result.id
         local name = result.label
         if result.folder then name = name .. "  |cff808080" .. result.folder .. "|r" end
-        local desc = "Sound file " .. tostring(fileID) .. ".\n\nTick to add it with the button below."
+        local desc = L["Sound file %d"]:format(fileID) .. ".\n\n" .. L["Tick to add it with the button below."]
         if IsCovered(fileID) then
-            name = name .. "  |cff40c040already quieted|r"
-            desc = "Sound file " .. tostring(fileID) .. ".\n\nJustQuiet already quiets this sound."
+            name = name .. "  |cff40c040" .. L["already quieted"] .. "|r"
+            desc = L["Sound file %d"]:format(fileID) .. ".\n\n" .. L["JustQuiet already quiets this sound."]
         elseif NotPlayedHere(fileID) then
-            name = name .. "  |cff808080not played on this game client|r"
-            desc = "Sound file " .. tostring(fileID) .. ".\n\nThis game client never plays this sound, so there is nothing to quiet."
+            name = name .. "  |cff808080" .. L["not played on this game client"] .. "|r"
+            desc = L["Sound file %d"]:format(fileID) .. ".\n\n" .. L["This game client never plays this sound, so there is nothing to quiet."]
         end
         args["f" .. fileID] = {
             type = "toggle", order = 10 + i * 2, width = "double",
@@ -871,19 +1036,19 @@ local function Find(args, text)
             if pick then fresh = fresh + 1 end
             list[i] = { id = ids[i], label = ResultLabel(ids[i]), pick = pick }
         end
-        if fresh == 0 then return ShowResults(args, list, "There is nothing to add here.") end
-        return ShowResults(args, list, "Play each one to check it, then add the ticked sounds.")
+        if fresh == 0 then return ShowResults(args, list, L["There is nothing to add here."]) end
+        return ShowResults(args, list, L["Play each one to check it, then add the ticked sounds."])
     end
     if not Names() then
-        return ShowResults(args, {}, "Names cannot be searched: the JustQuiet sound names addon is missing or switched off. Give sound file IDs instead, for example 567525.")
+        return ShowResults(args, {}, L["Names cannot be searched: the JustQuiet sound names addon is missing or switched off."] .. " " .. L["Give sound file IDs instead, for example 567525."])
     end
     local list, total = FindByName(text)
     if total == 0 then
-        return ShowResults(args, {}, "No sound has \"" .. text .. "\" in its name.")
+        return ShowResults(args, {}, L["No sound has \"%s\" in its name."]:format(text))
     elseif total > #list then
-        return ShowResults(args, list, "Showing " .. #list .. " of " .. total .. " matches. Add a word to narrow it down.")
+        return ShowResults(args, list, L["Showing %d of %d matches. Add a word to narrow it down."]:format(#list, total))
     end
-    ShowResults(args, list, total .. " found. Play to check, tick the ones you want, then add them.")
+    ShowResults(args, list, L["%d found. Play to check, tick the ones you want, then add them."]:format(total))
 end
 
 -- Add the ticked results. One sound is often several files the game picks between, so the
@@ -899,7 +1064,7 @@ local function AddPicked(args)
         end
     end
     if added == 0 then
-        resultsNote = "Tick at least one sound first."
+        resultsNote = L["Tick at least one sound first."]
         return
     end
     for _, result in ipairs(results) do
@@ -912,10 +1077,10 @@ local function AddPicked(args)
             end
         end
     end
-    local note = "Added " .. added .. "."
-    if added == 1 then note = "Added 1 sound." elseif added > 1 then note = "Added " .. added .. " sounds." end
+    local note = L["Added %d sounds."]:format(added)
+    if added == 1 then note = L["Added 1 sound."] end
     if #family > 0 then
-        note = note .. " The game can play these in their place. Add them too?"
+        note = note .. " " .. L["The game can play these in their place. Add them too?"]
     end
     findText = ""
     ShowResults(args, family, note)
@@ -935,11 +1100,11 @@ local function BuildCustomGroup(order)
         off = OffNote(),
         intro = {
             type = "description", order = 1, fontSize = "medium",
-            name = "Quiet a sound that is not on JustQuiet's list. Find it below, play it to check, then add it.\n",
+            name = L["Quiet a sound that is not on JustQuiet's list. Find it below, play it to check, then add it."] .. "\n",
         },
         find = {
-            type = "input", order = 2, width = "double", name = "Find a sound",
-            desc = "Type part of a sound's name, such as tiger stand, or one or more file IDs. The list follows as you type. Nothing is added until you press Add.",
+            type = "input", order = 2, width = "double", name = L["Find a sound"],
+            desc = L["Type part of a sound's name, such as tiger stand, or one or more file IDs. The list follows as you type. Nothing is added until you press Add."],
             dialogControl = findControl,
             disabled = IsDisabled,
             get = function() return findText end,
@@ -951,28 +1116,28 @@ local function BuildCustomGroup(order)
             hidden = function() return resultsNote == "" end,
         },
         addPicked = {
-            type = "execute", order = 100, name = "Add ticked sounds",
-            desc = "Adds every ticked sound above to your sounds.",
+            type = "execute", order = 100, name = L["Add ticked sounds"],
+            desc = L["Adds every ticked sound above to your sounds."],
             disabled = IsDisabled,
             hidden = function() return #results == 0 end,
             func = function() AddPicked(args) end,
         },
         clear = {
-            type = "execute", order = 101, width = "half", name = "Clear",
+            type = "execute", order = 101, width = "half", name = L["Clear"],
             hidden = function() return #results == 0 end,
             func = function()
                 findText = ""
                 ShowResults(args, {}, "")
             end,
         },
-        yours = { type = "header", order = 150, name = "Your sounds" },
+        yours = { type = "header", order = 150, name = L["Your sounds"] },
         none = {
             type = "description", order = 150.5, fontSize = "medium",
-            name = "You have not added any sounds yet.",
+            name = L["You have not added any sounds yet."],
             hidden = function() return not NoCustom() end,
         },
     }
-    local group = { type = "group", order = order, name = "Your sounds", args = args }
+    local group = { type = "group", order = order, name = L["Your sounds"], args = args }
     FillCustomArgs(args)
     return group
 end
@@ -982,17 +1147,17 @@ local function BuildOptionsTable()
     local args = {
         intro = {
             type = "description", order = 1, fontSize = "medium",
-            name = "Turns down game sounds that commonly bother players with misophonia.\n",
+            name = L["Turns down game sounds that commonly bother players with misophonia."] .. "\n",
         },
         enabled = {
-            type = "toggle", order = 2, width = "full", name = "Enable JustQuiet",
-            desc = "Turn off to hear every sound normally again.",
+            type = "toggle", order = 2, width = "full", name = L["Enable JustQuiet"],
+            desc = L["Turn off to hear every sound normally again."],
             get = function() return s.enabled end,
             set = function(_, value) s.enabled = value; RequestApply() end,
         },
         volume = {
-            type = "range", order = 3, width = "double", name = "Volume",
-            desc = "How loud the chosen sounds play. 0% silences them.\n\nOnly sounds the interface plays and a few of your own actions, marked" .. QUIETER_TAG .. " on the category pages, can play quieter. All others are silenced below 100%.",
+            type = "range", order = 3, width = "double", name = L["Volume"],
+            desc = L["How loud the chosen sounds play. 0% silences them."] .. "\n\n" .. L["Only sounds the interface plays and a few of your own actions, marked %s on the category pages, can play quieter. All others are silenced below 100%%."]:format(QUIETER_WORD),
             disabled = IsDisabled,
             min = 0, max = 1, step = 0.05, isPercent = true,
             get = function() return s.volume / 100 end,
@@ -1001,45 +1166,51 @@ local function BuildOptionsTable()
         volumeNote = {
             type = "description", order = 3.5,
             name = function()
-                if not s.enabled then return "JustQuiet is off: every sound plays normally.\n" end
-                if s.volume >= 100 then return "At 100% every sound plays normally.\n" end
-                if s.volume <= 0 then return "Every chosen sound is silent.\n" end
-                return "Interface sounds and a few of your own actions play at " .. s.volume .. "%. Every other chosen sound is silent.\n"
+                if not s.enabled then return L["JustQuiet is off: every sound plays normally."] .. "\n" end
+                if s.volume >= 100 then return L["At 100% every sound plays normally."] .. "\n" end
+                if s.volume <= 0 then return L["Every chosen sound is silent."] .. "\n" end
+                return L["Interface sounds and a few of your own actions play at %d%%. Every other chosen sound is silent."]:format(s.volume) .. "\n"
             end,
         },
         coverage = {
-            type = "select", style = "radio", order = 4, width = "full", name = "Coverage",
-            desc = "Which sounds JustQuiet covers. The checkboxes below can add or remove a category on top of this.",
+            type = "select", style = "radio", order = 4, width = "full", name = L["Coverage"],
+            desc = L["Which sounds JustQuiet covers. The checkboxes below can add or remove a category on top of this."],
             values = COVERAGE_NAMES, sorting = { 1, 2, 3 },
             disabled = IsDisabled,
             get = function() return s.coverage end,
             set = function(_, value) s.coverage = value; RequestApply() end,
         },
-        categoriesHeader = { type = "header", order = 10, name = "Categories" },
+        categoriesHeader = { type = "header", order = 10, name = L["Categories"] },
         reset = {
-            type = "execute", order = 100, name = "Reset all",
-            desc = "Restores Enable, Volume and Coverage, and clears every category and per-sound choice. Your own sounds stay.",
-            confirm = true, confirmText = "Reset JustQuiet to its defaults? Your own sounds stay.",
+            type = "execute", order = 100, name = L["Reset all"],
+            desc = L["Restores Enable, Volume and Coverage, and clears every category, per-sound and fishing choice. Your own sounds stay."],
+            confirm = true, confirmText = L["Reset JustQuiet to its defaults? Your own sounds stay."],
             func = function()
                 s.enabled = true
                 s.volume = DEFAULT_VOLUME
                 s.coverage = DEFAULT_COVERAGE
                 for k in pairs(s.categories) do s.categories[k] = nil end
                 for k in pairs(s.sounds) do s.sounds[k] = nil end
+                s.fishing.splashes, s.fishing.ambience, s.fishing.music, s.fishing.level = nil, nil, nil, 0
                 RequestApply()
             end,
         },
     }
     local size = {}
     for _, entry in ipairs(ns.SOUNDS) do
-        if OnThisClient(entry[1]) then size[entry[2]] = (size[entry[2]] or 0) + 1 end
+        if OnThisClient(entry[1]) and not OWN_CHECKBOX[entry[1]] then size[entry[2]] = (size[entry[2]] or 0) + 1 end
     end
     for i, cat in ipairs(ns.CATEGORIES) do
         local key = cat.key
+        local name, desc = cat.label, cat.tooltip
+        if size[key] then
+            name = name .. "  |cff808080" .. size[key] .. "|r"
+            desc = desc .. "\n\n" .. L["%d sounds. Choose single sounds on the %s page."]:format(size[key], cat.label)
+        end
         args["cat_" .. key] = {
             type = "toggle", order = 10 + i, width = "full",
-            name = cat.label .. "  |cff808080" .. (size[key] or 0) .. "|r",
-            desc = cat.tooltip .. "\n\n" .. (size[key] or 0) .. " sounds. Choose single sounds on the " .. cat.label .. " page.",
+            name = name,
+            desc = desc,
             disabled = IsDisabled,
             get = function() return IsCategoryOn(key) end,
             set = function(_, value) SetCategory(cat, value) end,
@@ -1048,7 +1219,7 @@ local function BuildOptionsTable()
     -- The root holds only groups, as in JustAC: AceConfigDialog does not scroll controls placed
     -- beside a tree, which would leave the tree almost no room.
     local root = {
-        general = { type = "group", order = 1, name = "General", args = args },
+        general = { type = "group", order = 1, name = L["General"], args = args },
         custom = BuildCustomGroup(300),
     }
     for i, cat in ipairs(ns.CATEGORIES) do
@@ -1093,6 +1264,8 @@ end
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("PLAYER_LOGIN")
 frame:RegisterEvent("LOOT_CLOSED")
+frame:RegisterEvent("PLAYER_LOGOUT")
+frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
 frame:RegisterEvent("UNIT_SPELLCAST_START")
 frame:RegisterEvent("UNIT_SPELLCAST_CHANNEL_START")
@@ -1110,6 +1283,9 @@ frame:SetScript("OnEvent", function(_, event, unit, _, spellID)
         for _, key in ipairs({ "categories", "sounds", "custom", "labels", "names", "muted" }) do
             if type(s[key]) ~= "table" then s[key] = {} end
         end
+        if type(s.fishing) ~= "table" then s.fishing = {} end
+        if type(s.fishing.level) ~= "number" then s.fishing.level = 0 end
+        if type(s.fishing.saved) ~= "table" then s.fishing.saved = {} end
         -- A sound the player added that has since joined the list becomes a per-sound choice.
         for fileID, on in pairs(s.custom) do
             if soundInfo[fileID] and OnThisClient(fileID) then
@@ -1123,6 +1299,13 @@ frame:SetScript("OnEvent", function(_, event, unit, _, spellID)
         BuildActionCues()
         ApplyMutes()
         BuildOptionsPanel()
+    elseif event == "PLAYER_ENTERING_WORLD" then
+        -- A loading screen ends any channel, and its stop event may never arrive: the line is in.
+        SetFishing(false)
+    elseif event == "PLAYER_LOGOUT" then
+        -- Leave the game's volumes as the player set them, not as fishing left them.
+        fishing = false
+        if GetSettings() then ApplyFishingVolumes(GetSettings()) end
     elseif event == "LOOT_CLOSED" then
         -- Auto-loot addons mute pickup sounds while looting and lift them afterwards with
         -- their own copy of UnmuteSoundFile, which the hook above cannot see.
@@ -1138,7 +1321,7 @@ end)
 local function ParseID(arg)
     local ids = ParseIDs(arg)
     if ids and #ids == 1 then return ids[1] end
-    print(PREFIX .. " give a sound file ID, for example /jq play 567525")
+    print(PREFIX .. " " .. L["Give a sound file ID, for example /jq play 567525"])
 end
 
 SLASH_JUSTQUIET1 = "/justquiet"
@@ -1158,7 +1341,7 @@ SlashCmdList["JUSTQUIET"] = function(msg)
     elseif cmd == "add" or cmd == "remove" then
         local ids = ParseIDs(arg)
         if not ids then
-            print(PREFIX .. " give sound file IDs, for example /jq " .. cmd .. " 567525")
+            print(PREFIX .. " " .. L["Give sound file IDs, for example /jq %s 567525"]:format(cmd))
             return
         end
         for _, id in ipairs(ids) do
@@ -1173,19 +1356,19 @@ SlashCmdList["JUSTQUIET"] = function(msg)
     elseif cmd == "play" then
         local id = ParseID(arg)
         if id and not Preview(id) then
-            print(PREFIX .. " could not play " .. tostring(id) .. ". Check the ID, and that sound effects are on.")
+            print(PREFIX .. " " .. L["Could not play %d. Check the ID, and that sound effects are on."]:format(id))
         end
         return
     elseif cmd == "find" then
         if not Names() then
-            print(PREFIX .. " names cannot be searched: the JustQuiet sound names addon is missing or switched off.")
+            print(PREFIX .. " " .. L["Names cannot be searched: the JustQuiet sound names addon is missing or switched off."])
             return
         end
         local list, total = FindByName(arg)
         for _, result in ipairs(list) do
             print("  " .. tostring(result.id) .. "  " .. result.label .. "  |cff808080" .. result.folder .. "|r")
         end
-        print(PREFIX .. " " .. tostring(total) .. " sound(s) match. Add one with /jq add <id>.")
+        print(PREFIX .. " " .. L["%d sound(s) match. Add one with /jq add <id>."]:format(total))
         return
     elseif cmd == "list" then
         local count = 0
@@ -1195,28 +1378,28 @@ SlashCmdList["JUSTQUIET"] = function(msg)
             print("  " .. tostring(id) .. ": " .. OnOff(on) .. name)
             count = count + 1
         end
-        print(PREFIX .. " " .. tostring(count) .. " sound(s) of your own.")
+        print(PREFIX .. " " .. L["%d sound(s) of your own."]:format(count))
         return
     elseif cmd == "log" then
         s.log = not s.log
-        print(PREFIX .. " sound log: " .. OnOff(s.log))
+        print(PREFIX .. " " .. L["Sound log:"] .. " " .. OnOff(s.log))
         return
     elseif cmd == "status" then
         print(PREFIX .. " v" .. ADDON_VERSION .. " (sound data " .. tostring(ns.KIT_BUILD) .. ")")
-        print("  Enabled: " .. OnOff(s.enabled) .. ", volume " .. tostring(s.volume) .. "%, coverage: "
-            .. tostring(COVERAGE_NAMES[s.coverage] or s.coverage))
+        print("  " .. L["Enabled: %s, volume %d%%, coverage: %s"]:format(OnOff(s.enabled), s.volume,
+            tostring(COVERAGE_NAMES[s.coverage] or s.coverage)))
         for _, cat in ipairs(ns.CATEGORIES) do
             print("  " .. cat.label .. ": " .. OnOff(IsCategoryOn(cat.key)))
         end
         return
     end
     print(PREFIX .. " v" .. ADDON_VERSION)
-    print("|cffFFD700/jq|r - Open the options")
-    print("|cffFFD700/jq toggle|r - Turn JustQuiet on or off")
-    print("|cffFFD700/jq add <id>|r, |cffFFD700/jq remove <id>|r - Add or remove sounds by file ID")
-    print("|cffFFD700/jq find <name>|r - Look up a sound's file ID by name")
-    print("|cffFFD700/jq play <id>|r - Hear a sound")
-    print("|cffFFD700/jq list|r - Show the sounds you added")
-    print("|cffFFD700/jq status|r - Show settings")
-    print("|cffFFD700/jq log|r - Print each quieted sound as it plays")
+    print("|cffFFD700/jq|r - " .. L["Open the options"])
+    print("|cffFFD700/jq toggle|r - " .. L["Turn JustQuiet on or off"])
+    print("|cffFFD700/jq add <id>|r, |cffFFD700/jq remove <id>|r - " .. L["Add or remove sounds by file ID"])
+    print("|cffFFD700/jq find <name>|r - " .. L["Look up a sound's file ID by name"])
+    print("|cffFFD700/jq play <id>|r - " .. L["Hear a sound"])
+    print("|cffFFD700/jq list|r - " .. L["Show the sounds you added"])
+    print("|cffFFD700/jq status|r - " .. L["Show settings"])
+    print("|cffFFD700/jq log|r - " .. L["Print each quieted sound as it plays"])
 end

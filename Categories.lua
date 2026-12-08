@@ -2,7 +2,8 @@
 -- Copyright (C) 2026 wealdly
 -- Sound categories in display order. The sounds in each come from Data/sounds.csv (generated
 -- into Sounds.lua). tier: the Coverage level that turns the category on. 1 = strongest
--- triggers in misophonia research, 2 = other common triggers, 3 = everything on the list.
+-- triggers in misophonia research, 2 = other common triggers, 3 = everything on the list,
+-- 4 = never by Coverage, only by the category's own checkbox.
 local _, ns = ...
 
 ns.CATEGORIES = {
@@ -45,8 +46,14 @@ ns.CATEGORIES = {
     {
         key = "drip",
         label = "Dripping water",
-        tooltip = "Water, oil and other drips in caves and buildings. Drips mixed into a whole cave's ambience are not included. Also the fishing cast, reel-in and bobber splash.",
+        tooltip = "Water, oil and other drips in caves and buildings. Drips mixed into a whole cave's ambience are not included.",
         tier = 3,
+    },
+    {
+        key = "fishing",
+        label = "Fishing",
+        tooltip = "Cuts distractions while your own line is out: other splashing, ambience and music. The cast, reel-in and bobber splash are muted only by their own checkboxes.",
+        tier = 4, -- it changes the game's own volume settings, so only its checkbox turns it on
     },
     {
         key = "hiss",

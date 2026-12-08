@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-08
+
+### Fishing
+
+- **New Fishing page.** The fishing cast, reel-in and bobber splash move there from Dripping water.
+- **Fishing sounds stay on.** They tell you what your line is doing, so Coverage and category checkboxes no longer silence them, and each row carries a warning. Tick one yourself to silence it.
+- **Cut distractions while your line is out (in testing).** Three options help your own bite stand out. The Fishing checkbox turns on all three, or pick them one by one. Coverage never turns them on.
+  - **Mute other splashing** silences characters and creatures wading through or dropping into water nearby.
+  - **Turn down water and other ambience** lowers the game's Ambience volume.
+  - **Turn down music** lowers the game's Music volume.
+  - A slider sets how loud ambience and music play while you fish, never louder than your own setting. Your own settings come back when your line comes in, when you turn JustQuiet off or log out, or after a loading screen. If you move one of those sliders while fishing, your change stands.
+
+### Languages
+
+- **JustQuiet speaks your language.** Options, tooltips, chat messages, sound names and the AddOns list description follow your game language: German, French, Spanish, Brazilian Portuguese, Italian, Russian, Korean, and Simplified and Traditional Chinese. Sound pages sort by the translated names.
+- **First translations.** Native speakers have not checked them yet. If a word reads oddly or differs from the game's own term, please leave a comment or open an issue.
+
 ## [1.3.0] - 2026-12-07
 
 ### Your sounds

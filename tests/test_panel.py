@@ -79,6 +79,12 @@ C_AddOns = {
         if namesFile[name] then assert(loadfile(namesFile[name]))() end
     end,
 }
+cvars = { Sound_AmbienceVolume = "0.6", Sound_MusicVolume = "0.4" }
+cvarWrites = 0
+C_CVar = {
+    GetCVar = function(name) return cvars[name] end,
+    SetCVar = function(name, value) cvars[name] = value; cvarWrites = cvarWrites + 1 end,
+}
 function fireSpell(e, unit, spellID)
     for _, f in ipairs(frames) do if f.events[e] then f.onEvent(f, e, unit, "cast", spellID) end end
 end
@@ -311,8 +317,26 @@ def main():
     want = [("UNIT_SPELLCAST_SUCCEEDED", 5004, 3374), ("UNIT_SPELLCAST_SUCCEEDED", 430, 3373),
             ("UNIT_SPELLCAST_START", 8613, 3780), ("UNIT_SPELLCAST_CHANNEL_START", 7620, 3354)]
     splash = [568970, 569044, 569285, 569816]
+    # The splash is how the player hears a bite: Coverage and its category never mute it.
+    fishing3 = opt(g3.options, "sounds_fishing")
+    fishing3.args.whole.set(None, True)
+    fishing_sounds = splash + [569807, 569808]
+    if any(g3.muted[f] for f in fishing_sounds) or any(opt(fishing3, "s" + str(f)).get() for f in fishing_sounds):
+        fails.append("Coverage or the Fishing category muted a fishing sound")
+    for key in ("splashes", "ambience", "music"):
+        if not fishing3.args[key].get() or g3.JustQuietSettings.fishing[key] is not None:
+            fails.append(f"turning on all of Fishing did not turn on {key}")
+    cast = opt(fishing3, "s569807")
+    if "(warning)" not in cast.name or "what your line is doing" not in cast.desc:
+        fails.append("the fishing cast row carries no warning")
+    fishing3.args.whole.set(None, False)
+    for f in splash + [569807, 569808]:
+        if opt(fishing3, "s" + str(f)) is not None:
+            opt(fishing3, "s" + str(f)).set(None, True)
     if not all(g3.muted[f] for f in splash):
         fails.append("the bobber splash is not muted while the player is not fishing")
+    if not all(g3.JustQuietSettings.sounds[f] is True for f in splash):
+        fails.append("ticking the bobber splash did not store the player's own choice")
     for event, spell, kit in want:
         got = cue(g3, event, "player", spell)
         if got != [(kit, 0.25)]:
@@ -330,9 +354,11 @@ def main():
     cue(g3, "UNIT_SPELLCAST_CHANNEL_START", "player", 100)
     if not all(g3.muted[f] for f in splash):
         fails.append("channeling another spell left the bobber splash playing")
-    bobber = opt(g3.options, "sounds_drip", "s568970")
+    bobber = opt(g3.options, "sounds_fishing", "s568970")
     if "(quieter)" in bobber.name or "your own fishing line is out" not in bobber.desc:
         fails.append(f"the bobber splash row does not explain when it plays: {bobber.desc}")
+    if "(warning)" not in bobber.name or "how you hear a bite" not in bobber.desc:
+        fails.append("the bobber splash row carries no warning")
     others = [("UNIT_SPELLCAST_SUCCEEDED", "party1", 433), ("UNIT_SPELLCAST_SUCCEEDED", "target", 430),
               ("UNIT_SPELLCAST_START", "nameplate2", 8613), ("UNIT_SPELLCAST_CHANNEL_START", "raid7", 7620)]
     for event, unit, spell in others:
@@ -436,6 +462,13 @@ def main():
     lua4, _ = load(project=1)
     g4 = lua4.globals()
     opt(g4.options, "general", "coverage").set(None, 3)
+    if g4.muted[3610663] or g4.muted[3610665]:
+        fails.append("Coverage muted the Retail fishing cast")
+    if cue(g4, "UNIT_SPELLCAST_CHANNEL_START", "player", 7620):
+        fails.append("the Retail fishing cast replayed while it was not ticked")
+    cue(g4, "UNIT_SPELLCAST_CHANNEL_STOP", "player", 7620)
+    for f in (3610663, 3610665):
+        opt(g4.options, "sounds_fishing", "s" + str(f)).set(None, True)
     got = cue(g4, "UNIT_SPELLCAST_CHANNEL_START", "player", 7620)
     if got != [(194894, 0.25)]:
         fails.append(f"Retail fishing cast played {got}, want kit 194894 at 0.25")
@@ -605,6 +638,86 @@ def main():
     if opt(custom6, "f1000") is not None:
         fails.append("1e3 was read as file ID 1000")
     custom6.args.find.set(None, "")
+
+    # Fishing page: while the player's own line is out, other splashing is muted and the
+    # chosen game volumes are turned down; both are undone when the line comes in.
+    lua8, _ = load("JustQuietSettings = { coverage = 3, categories = { drip = true } }", project=18)
+    g8 = lua8.globals()
+    s8 = g8.JustQuietSettings
+    page8 = opt(g8.options, "sounds_fishing")
+    if page8.args.whole.get() or page8.args.splashes.get():
+        fails.append("Everything on the list or Dripping water turned on the Fishing options")
+    general8 = opt(g8.options, "general", "cat_fishing")
+    if any(c.isdigit() for c in general8.name) or "sounds." in general8.desc:
+        fails.append("the Fishing checkbox counts sounds it never mutes")
+    wade = 540252
+    cue(g8, "UNIT_SPELLCAST_CHANNEL_START", "player", 7620)
+    if g8.muted[wade] or g8.cvars.Sound_AmbienceVolume != "0.6" or g8.cvarWrites:
+        fails.append("fishing changed splashes or volumes with the fishing options off")
+    cue(g8, "UNIT_SPELLCAST_CHANNEL_STOP", "player", 7620)
+    page8.args.splashes.set(None, True)
+    page8.args.ambience.set(None, True)
+    if g8.muted[wade] or g8.cvarWrites or not page8.args.level.disabled() is False:
+        fails.append("the fishing options acted while the line was in")
+    cue(g8, "UNIT_SPELLCAST_CHANNEL_START", "player", 7620)
+    if not g8.muted[wade] or float(g8.cvars.Sound_AmbienceVolume) != 0 or g8.cvars.Sound_MusicVolume != "0.4":
+        fails.append("casting did not mute other splashing and turn ambience down, or touched music")
+    if g8.muted[568970]:
+        fails.append("the bobber splash is muted while the line is out")
+    if s8.fishing.saved.ambience != 0.6:
+        fails.append("the player's ambience volume was not kept for later")
+    page8.args.level.set(None, 0.8)
+    if float(g8.cvars.Sound_AmbienceVolume) != 0.6:
+        fails.append("fishing made ambience louder than the player's own setting")
+    page8.args.level.set(None, 0.2)
+    if float(g8.cvars.Sound_AmbienceVolume) != 0.2:
+        fails.append("the fishing level slider did not set ambience")
+    cue(g8, "UNIT_SPELLCAST_CHANNEL_STOP", "player", 7620)
+    if g8.muted[wade] or float(g8.cvars.Sound_AmbienceVolume) != 0.6 or s8.fishing.saved.ambience is not None:
+        fails.append("reeling in did not restore splashes and the ambience volume")
+    cue(g8, "UNIT_SPELLCAST_CHANNEL_START", "player", 7620)
+    s8.enabled = False
+    opt(g8.options, "general", "enabled").set(None, False)
+    if g8.muted[wade] or float(g8.cvars.Sound_AmbienceVolume) != 0.6:
+        fails.append("turning JustQuiet off mid-cast left fishing changes in place")
+    opt(g8.options, "general", "enabled").set(None, True)
+    if float(g8.cvars.Sound_AmbienceVolume) != 0.2:
+        fails.append("turning JustQuiet back on mid-cast did not reapply the fishing level")
+    # The player moves Ambience during a cast: their choice stands and is not put back.
+    g8.cvars.Sound_AmbienceVolume = "0.9"
+    page8.args.level.set(None, 0.1)
+    if g8.cvars.Sound_AmbienceVolume != "0.9":
+        fails.append("JustQuiet overwrote a volume the player changed while fishing")
+    cue(g8, "UNIT_SPELLCAST_CHANNEL_STOP", "player", 7620)
+    if g8.cvars.Sound_AmbienceVolume != "0.9" or s8.fishing.saved.ambience is not None:
+        fails.append("reeling in replaced a volume the player changed while fishing")
+    cue(g8, "UNIT_SPELLCAST_CHANNEL_START", "player", 7620)
+    if float(g8.cvars.Sound_AmbienceVolume) != 0.1 or s8.fishing.saved.ambience != 0.9:
+        fails.append("the next cast did not turn ambience down from the player's new level")
+    g8.fire("PLAYER_ENTERING_WORLD")
+    if float(g8.cvars.Sound_AmbienceVolume) != 0.9:
+        fails.append("a loading screen did not end fishing and put the volume back")
+    # The player moves the slider and reels in with nothing in between.
+    cue(g8, "UNIT_SPELLCAST_CHANNEL_START", "player", 7620)
+    g8.cvars.Sound_AmbienceVolume = "0.7"
+    cue(g8, "UNIT_SPELLCAST_CHANNEL_STOP", "player", 7620)
+    if g8.cvars.Sound_AmbienceVolume != "0.7" or s8.fishing.saved.ambience is not None:
+        fails.append("reeling in right after a slider move replaced the player's volume")
+    g8.cvars.Sound_AmbienceVolume = "0.9"
+    page8.args.level.set(None, 0.2)
+    g8.cvars.Sound_AmbienceVolume = "0.6"
+    cue(g8, "UNIT_SPELLCAST_CHANNEL_START", "player", 7620)
+    g8.fire("PLAYER_LOGOUT")
+    if float(g8.cvars.Sound_AmbienceVolume) != 0.6 or s8.fishing.saved.ambience is not None:
+        fails.append("logging out mid-cast left the ambience volume turned down")
+    # The game closed mid-cast last time: the kept volume is put back at login.
+    lua9, _ = load("cvars.Sound_MusicVolume = '0' JustQuietSettings = { fishing = { music = true, level = 0, saved = { music = 0.4 } } }", project=18)
+    g9 = lua9.globals()
+    if float(g9.cvars.Sound_MusicVolume) != 0.4 or g9.JustQuietSettings.fishing.saved.music is not None:
+        fails.append("a volume left turned down by a closed game was not repaired at login")
+    opt(g9.options, "general", "reset").func(None)
+    if g9.JustQuietSettings.fishing.music is not None:
+        fails.append("Reset all left a fishing option on")
 
     # a sound the player added that is now on the list
     listed = ns.SOUNDS[1][1]

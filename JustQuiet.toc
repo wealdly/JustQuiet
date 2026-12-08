@@ -1,8 +1,18 @@
 ## Interface: 120107, 16001
 ## Title: JustQuiet
 ## Notes: Turns down eating, mouth, breathing and other sounds that commonly trigger misophonia
+## Notes-deDE: Stellt Ess-, Mund-, Atem- und andere Geräusche leiser, die häufig Misophonie auslösen
+## Notes-esES: Baja el volumen de sonidos de comer, de boca, de respiración y otros que suelen desencadenar la misofonía
+## Notes-esMX: Baja el volumen de sonidos de comer, de boca, de respiración y otros que suelen desencadenar la misofonía
+## Notes-frFR: Atténue les bruits de mastication, de bouche, de respiration et d'autres sons qui déclenchent souvent la misophonie
+## Notes-itIT: Abbassa i suoni di masticazione, bocca, respiro e altri che spesso scatenano la misofonia
+## Notes-koKR: 먹는 소리, 입 소리, 숨소리 등 미소포니아를 흔히 유발하는 소리를 줄여 줍니다
+## Notes-ptBR: Abaixa o volume de sons de comer, de boca, de respiração e outros que costumam desencadear misofonia
+## Notes-ruRU: Приглушает звуки еды, рта, дыхания и другие звуки, которые часто вызывают мизофонию
+## Notes-zhCN: 调低进食、口腔、呼吸等常见的恐音症触发音
+## Notes-zhTW: 調低進食、口腔、呼吸等常見的恐音症觸發音
 ## Author: wealdly
-## Version: 1.3.0
+## Version: 1.4.0
 ## License: GPL-3.0-or-later
 ## IconTexture: Interface\ICONS\Spell_Holy_Silence
 ## SavedVariables: JustQuietSettings
@@ -15,6 +25,16 @@ Libs\CallbackHandler-1.0\CallbackHandler-1.0.xml
 Libs\AceGUI-3.0\AceGUI-3.0.xml
 Libs\AceConfig-3.0\AceConfig-3.0.xml
 
+Locale.lua
+Locales\deDE.lua
+Locales\frFR.lua
+Locales\esES.lua
+Locales\ptBR.lua
+Locales\itIT.lua
+Locales\ruRU.lua
+Locales\koKR.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
 Categories.lua
 Sounds.lua
 KitMap_Retail.lua
