@@ -14,13 +14,13 @@ for any purpose without asking or giving credit. A link back is welcome.
 | Column | Meaning |
 |---|---|
 | `file_id` | The sound's FileDataID, as used by `MuteSoundFile` and `PlaySoundFile` |
-| `category` | `eating`, `mouth`, `nose`, `breath`, `paper`, `rustle`, `drip`, `hiss` or `hands` (whistling, clapping, ticking) |
+| `category` | `eating`, `mouth`, `nose`, `breath`, `paper`, `rustle`, `drip`, `hiss`, `hands` (whistling, clapping, ticking) or `tradeskill` |
 | `clients` | Clients whose sound kits play the file: `retail`, `forever` or both joined by `+` |
 | `path` | File path from the community listfile |
 | `note` | Optional: a readable name for the sound, shown in JustQuiet's options |
 
 JustQuiet's Coverage levels group the categories: `eating` and `mouth` are the strongest
-triggers, `nose` and `breath` are common triggers, and `paper`, `rustle`, `drip`, `hiss` and `hands` join
+triggers, `nose`, `breath` and `tradeskill` are common triggers, and `paper`, `rustle`, `drip`, `hiss` and `hands` join
 at the widest level.
 
 ## How it was made

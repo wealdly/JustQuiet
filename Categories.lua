@@ -44,6 +44,12 @@ ns.CATEGORIES = {
         tier = 3,
     },
     {
+        key = "tradeskill",
+        label = "Tradeskills",
+        tooltip = "Cooking, tailoring, leatherworking, herbalism and sharpening stones. Mining, blacksmithing, alchemy and engineering are listed too, but only their own checkboxes mute them.",
+        tier = 2,
+    },
+    {
         key = "drip",
         label = "Dripping water",
         tooltip = "Water, oil and other drips in caves and buildings. Drips mixed into a whole cave's ambience are not included.",

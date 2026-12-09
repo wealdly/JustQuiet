@@ -359,6 +359,18 @@ def main():
         fails.append(f"the bobber splash row does not explain when it plays: {bobber.desc}")
     if "(warning)" not in bobber.name or "how you hear a bite" not in bobber.desc:
         fails.append("the bobber splash row carries no warning")
+    # Tradeskills: cooking follows the category; mining is muted only by its own checkbox.
+    trade = opt(g3.options, "sounds_tradeskill")
+    trade.args.whole.set(None, True)
+    if not g3.muted[569806] or g3.muted[569801] or opt(trade, "s569801").get():
+        fails.append("the Tradeskills category did not mute cooking alone")
+    mining = opt(trade, "s569801")
+    if "(warning)" in mining.name or "Only its own checkbox mutes it" not in mining.desc:
+        fails.append(f"the mining row is labelled wrong: {mining.name} / {mining.desc}")
+    mining.set(None, True)
+    if not g3.muted[569801]:
+        fails.append("ticking the mining row did not mute it")
+    mining.set(None, False)
     others = [("UNIT_SPELLCAST_SUCCEEDED", "party1", 433), ("UNIT_SPELLCAST_SUCCEEDED", "target", 430),
               ("UNIT_SPELLCAST_START", "nameplate2", 8613), ("UNIT_SPELLCAST_CHANNEL_START", "raid7", 7620)]
     for event, unit, spell in others:

@@ -142,7 +142,22 @@ L["Warning: the bobber splash is how you hear a bite. Only its own checkbox mute
 L["Warning: this fishing sound tells you what your line is doing. Only its own checkbox mutes it; Coverage and the category checkbox never do."] = "注意: 这个钓鱼音效告诉你鱼线的状态。只有它自己的勾选框会将其静音, 覆盖范围和类别勾选框都不会。"
 L["Turns on the three options below together. The fishing sounds themselves are muted only by their own checkboxes."] = "同时开启下方三个选项。钓鱼音效本身只能通过各自的勾选框静音。"
 
+L["Tradeskills"] = "专业技能"
+L["Cooking, tailoring, leatherworking, herbalism and sharpening stones. Mining, blacksmithing, alchemy and engineering are listed too, but only their own checkboxes mute them."] = "烹饪、裁缝、制皮、草药学和磨刀石。采矿、锻造、炼金术和工程学也在列表中, 但只有它们自己的勾选框会将其静音。"
+L["Only its own checkbox mutes it; Coverage and the category checkbox never do."] = "只有它自己的勾选框会将其静音, 覆盖范围和类别勾选框都不会。"
+
 -- Sound names, shown on the category pages. The addon adds a number to names that repeat.
+L["Cooking"] = "烹饪"
+L["Cooking: finished"] = "烹饪: 完成"
+L["Tailoring"] = "裁缝"
+L["Leatherworking"] = "制皮"
+L["Herbalism"] = "草药学"
+L["Sharpening stone"] = "磨刀石"
+L["Mining"] = "采矿"
+L["Blacksmithing"] = "锻造"
+L["Blacksmithing: finished"] = "锻造: 完成"
+L["Alchemy"] = "炼金术"
+L["Engineering"] = "工程学"
 L["Bag sorting"] = "整理背包"
 L["Battle pet: lick"] = "战斗宠物: 舔舐"
 L["Bite: flesh"] = "啃咬: 血肉"

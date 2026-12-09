@@ -142,7 +142,22 @@ L["Warning: the bobber splash is how you hear a bite. Only its own checkbox mute
 L["Warning: this fishing sound tells you what your line is doing. Only its own checkbox mutes it; Coverage and the category checkbox never do."] = "Attenzione: questo suono di pesca ti dice cosa sta facendo la tua lenza. Solo la sua casella lo silenzia; Copertura e la casella della categoria non lo fanno mai."
 L["Turns on the three options below together. The fishing sounds themselves are muted only by their own checkboxes."] = "Attiva insieme le tre opzioni qui sotto. I suoni di pesca vengono silenziati solo dalle loro caselle."
 
+L["Tradeskills"] = "Professioni"
+L["Cooking, tailoring, leatherworking, herbalism and sharpening stones. Mining, blacksmithing, alchemy and engineering are listed too, but only their own checkboxes mute them."] = "Cucina, sartoria, conciatura, erbalismo e coti per affilare. Anche estrazione, forgiatura, alchimia e ingegneria sono elencate, ma solo le loro caselle le silenziano."
+L["Only its own checkbox mutes it; Coverage and the category checkbox never do."] = "Solo la sua casella lo silenzia; Copertura e la casella della categoria non lo fanno mai."
+
 -- Sound names, shown on the category pages. The addon adds a number to names that repeat.
+L["Cooking"] = "Cucina"
+L["Cooking: finished"] = "Cucina: finito"
+L["Tailoring"] = "Sartoria"
+L["Leatherworking"] = "Conciatura"
+L["Herbalism"] = "Erbalismo"
+L["Sharpening stone"] = "Cote per affilare"
+L["Mining"] = "Estrazione"
+L["Blacksmithing"] = "Forgiatura"
+L["Blacksmithing: finished"] = "Forgiatura: finito"
+L["Alchemy"] = "Alchimia"
+L["Engineering"] = "Ingegneria"
 L["Bag sorting"] = "Riordino delle borse"
 L["Battle pet: lick"] = "Mascotte da combattimento: leccata"
 L["Bite: flesh"] = "Morso: carne"

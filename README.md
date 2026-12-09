@@ -27,7 +27,7 @@ The **Coverage** choice sets how much of the list is used.
 | Coverage | Adds |
 |---|---|
 | **Strongest triggers** | Eating, chewing, drinking and other mouth sounds, including your own eating and drinking, biting, brews and the kiss emote |
-| **Common triggers** (default) | Sniffing, coughing and other nose and throat sounds, plus sighs, yawns and breathing |
+| **Common triggers** (default) | Sniffing, coughing and other nose and throat sounds, sighs, yawns and breathing, plus tradeskills: cooking, tailoring, leatherworking, herbalism and sharpening stones |
 | **Everything on the list** | Paper and writing, rustling bags and cloth, dripping water, hissing steam, and whistling, clapping and ticking |
 
 ## Options
@@ -56,6 +56,8 @@ sounds and a few of your own actions. Most other sounds can only be switched off
 - **Never muted unless you tick it:** the fishing cast, reel-in and bobber splash, since they
   tell you what your line is doing. Coverage and category checkboxes leave them alone. If you tick
   the bobber splash yourself, it still plays while your own line is out.
+- **Listed but off unless you tick them:** mining, blacksmithing, alchemy and engineering, on
+  the Tradeskills page.
 - **Silent below 100%:** everything else, such as other players eating, drinking and fishing,
   emotes, picking up items and sounds in the world.
 

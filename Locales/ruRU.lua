@@ -142,7 +142,22 @@ L["Warning: the bobber splash is how you hear a bite. Only its own checkbox mute
 L["Warning: this fishing sound tells you what your line is doing. Only its own checkbox mutes it; Coverage and the category checkbox never do."] = "Внимание: этот звук рыбалки сообщает, что происходит с вашей леской. Его заглушает только собственный флажок, «Охват» и флажок категории никогда."
 L["Turns on the three options below together. The fishing sounds themselves are muted only by their own checkboxes."] = "Включает сразу три параметра ниже. Сами звуки рыбалки заглушаются только своими флажками."
 
+L["Tradeskills"] = "Профессии"
+L["Cooking, tailoring, leatherworking, herbalism and sharpening stones. Mining, blacksmithing, alchemy and engineering are listed too, but only their own checkboxes mute them."] = "Кулинария, портняжное дело, кожевничество, травничество и точильные камни. Горное дело, кузнечное дело, алхимия и инженерное дело тоже в списке, но их заглушают только их собственные флажки."
+L["Only its own checkbox mutes it; Coverage and the category checkbox never do."] = "Его заглушает только собственный флажок, «Охват» и флажок категории никогда."
+
 -- Sound names, shown on the category pages. The addon adds a number to names that repeat.
+L["Cooking"] = "Кулинария"
+L["Cooking: finished"] = "Кулинария: готово"
+L["Tailoring"] = "Портняжное дело"
+L["Leatherworking"] = "Кожевничество"
+L["Herbalism"] = "Травничество"
+L["Sharpening stone"] = "Точильный камень"
+L["Mining"] = "Горное дело"
+L["Blacksmithing"] = "Кузнечное дело"
+L["Blacksmithing: finished"] = "Кузнечное дело: готово"
+L["Alchemy"] = "Алхимия"
+L["Engineering"] = "Инженерное дело"
 L["Bag sorting"] = "Сортировка сумок"
 L["Battle pet: lick"] = "Боевой питомец: облизывание"
 L["Bite: flesh"] = "Укус: плоть"

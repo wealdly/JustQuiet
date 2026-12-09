@@ -142,7 +142,22 @@ L["Warning: the bobber splash is how you hear a bite. Only its own checkbox mute
 L["Warning: this fishing sound tells you what your line is doing. Only its own checkbox mutes it; Coverage and the category checkbox never do."] = "주의: 이 낚시 소리로 낚싯줄 상태를 알 수 있습니다. 자체 확인란으로만 음소거되며, 적용 범위나 범주 확인란으로는 음소거되지 않습니다."
 L["Turns on the three options below together. The fishing sounds themselves are muted only by their own checkboxes."] = "아래 세 가지 옵션을 함께 켭니다. 낚시 소리 자체는 각자의 확인란으로만 음소거됩니다."
 
+L["Tradeskills"] = "전문 기술"
+L["Cooking, tailoring, leatherworking, herbalism and sharpening stones. Mining, blacksmithing, alchemy and engineering are listed too, but only their own checkboxes mute them."] = "요리, 재봉술, 가죽세공, 약초채집, 숫돌 소리입니다. 채광, 대장기술, 연금술, 기계공학도 목록에 있지만 각자의 확인란으로만 음소거됩니다."
+L["Only its own checkbox mutes it; Coverage and the category checkbox never do."] = "이 소리는 자체 확인란으로만 음소거되며, 적용 범위나 범주 확인란으로는 음소거되지 않습니다."
+
 -- Sound names, shown on the category pages. The addon adds a number to names that repeat.
+L["Cooking"] = "요리"
+L["Cooking: finished"] = "요리: 완료"
+L["Tailoring"] = "재봉술"
+L["Leatherworking"] = "가죽세공"
+L["Herbalism"] = "약초채집"
+L["Sharpening stone"] = "숫돌"
+L["Mining"] = "채광"
+L["Blacksmithing"] = "대장기술"
+L["Blacksmithing: finished"] = "대장기술: 완료"
+L["Alchemy"] = "연금술"
+L["Engineering"] = "기계공학"
 L["Bag sorting"] = "가방 정리"
 L["Battle pet: lick"] = "전투 애완동물: 핥기"
 L["Bite: flesh"] = "물어뜯기: 살점"

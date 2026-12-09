@@ -46,6 +46,15 @@ local WHILE_FISHING = { [568970] = true, [569044] = true, [569285] = true, [5698
 -- bobber splash. Neither Coverage nor a category checkbox ever mutes them, only their own.
 local OWN_CHECKBOX = { [569807] = true, [3610663] = true, [3610665] = true, [569808] = true }
 for fileID in pairs(WHILE_FISHING) do OWN_CHECKBOX[fileID] = true end
+-- The fishing sounds above carry a warning on their row.
+local WARNED = {}
+for fileID in pairs(OWN_CHECKBOX) do WARNED[fileID] = true end
+-- Tradeskill sounds that are listed but off unless their own checkbox is ticked: mining,
+-- blacksmithing, alchemy and engineering.
+for _, fileID in ipairs({ 569801, 569811, 569792, 569794, 569821, 569814, 569822, 569799, 569809,
+    569819, 569820, 569793, 569802, 569812, 569823 }) do
+    OWN_CHECKBOX[fileID] = true
+end
 -- Splashes that are easy to take for a bite: characters and creatures wading through shallow
 -- water or dropping into it. Muted only while the player's line is out, and only if they ask.
 local SPLASH_FILES = {
@@ -141,8 +150,8 @@ local function IsCategoryOn(key)
     return cat ~= nil and CoverageIncludes(cat)
 end
 
--- What a sound does when the player has not chosen for it. The fishing sounds in OWN_CHECKBOX
--- are muted only by their own checkbox.
+-- What a sound does when the player has not chosen for it. The fishing and tradeskill sounds in
+-- OWN_CHECKBOX are muted only by their own checkbox.
 local function DefaultOn(fileID)
     if OWN_CHECKBOX[fileID] then return false end
     local entry = soundInfo[fileID]
@@ -463,14 +472,17 @@ local QUIETER_TAG = "  " .. QUIETER_WORD
 local function SoundLabel(fileID, name)
     local label = name or (L["Sound %d"]:format(fileID))
     if playsQuieter[fileID] or ownAction[fileID] then label = label .. QUIETER_TAG end
-    if OWN_CHECKBOX[fileID] then label = label .. "  |cffff8040" .. L["(warning)"] .. "|r" end
+    if WARNED[fileID] then label = label .. "  |cffff8040" .. L["(warning)"] .. "|r" end
     return label
 end
 
 local function SoundTooltip(fileID, fileName)
     local tooltip = L["Sound file %d"]:format(fileID)
     if fileName then tooltip = tooltip .. " (" .. fileName .. ")" end
-    if OWN_CHECKBOX[fileID] and not WHILE_FISHING[fileID] then
+    if OWN_CHECKBOX[fileID] and not WARNED[fileID] then
+        return tooltip .. ".\n\n" .. L["Only its own checkbox mutes it; Coverage and the category checkbox never do."] .. " " .. L["Silenced whenever Volume is below 100%."]
+    end
+    if WARNED[fileID] and not WHILE_FISHING[fileID] then
         tooltip = tooltip .. ".\n\n|cffff8040" .. L["Warning: this fishing sound tells you what your line is doing. Only its own checkbox mutes it; Coverage and the category checkbox never do."] .. "|r"
         if playsQuieter[fileID] then
             return tooltip .. "\n\n" .. L["Plays at your Volume setting when the interface plays it."]

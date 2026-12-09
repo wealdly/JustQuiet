@@ -12,7 +12,7 @@
 ## Notes-zhCN: 调低进食、口腔、呼吸等常见的恐音症触发音
 ## Notes-zhTW: 調低進食、口腔、呼吸等常見的恐音症觸發音
 ## Author: wealdly
-## Version: 1.4.0
+## Version: 1.5.0
 ## License: GPL-3.0-or-later
 ## IconTexture: Interface\ICONS\Spell_Holy_Silence
 ## SavedVariables: JustQuietSettings

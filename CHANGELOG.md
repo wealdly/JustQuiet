@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-08
+
+### Sounds
+
+- **Tradeskills.** A new category for profession sounds. Cooking, tailoring, leatherworking,
+  herbalism and sharpening stones are silenced at the default Coverage. Mining, blacksmithing,
+  alchemy and engineering are listed too, and keep playing until you tick them.
+
 ## [1.4.0] - 2026-12-08
 
 ### Fishing

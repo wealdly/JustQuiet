@@ -521,3 +521,31 @@ file_id,category,clients,path,note
 569285,fishing,retail+forever,sound/spells/fishingbobber_ver2_1.ogg,Fishing: bobber splash
 569816,fishing,forever,sound/spells/tradeskills/fishbite.ogg,Fishing: bobber splash
 562388,breath,retail+forever,sound/creature/tiger/mtigerstand2a.ogg,Tiger and saber cat: idle growl
+569806,tradeskill,retail+forever,sound/spells/tradeskills/cookingpreparea.ogg,Cooking
+569795,tradeskill,retail+forever,sound/spells/tradeskills/cookingprepareb.ogg,Cooking
+569817,tradeskill,retail,sound/spells/tradeskills/cookingpreparec.ogg,Cooking
+569810,tradeskill,retail,sound/spells/tradeskills/cookingcompletea.ogg,Cooking: finished
+569815,tradeskill,retail+forever,sound/spells/tradeskills/tailoring.ogg,Tailoring
+569791,tradeskill,retail+forever,sound/spells/tradeskills/leatherworking.ogg,Leatherworking
+569824,tradeskill,retail+forever,sound/spells/tradeskills/herbalismsearcha.ogg,Herbalism
+569825,tradeskill,retail+forever,sound/spells/tradeskills/herbalismsearchb.ogg,Herbalism
+569797,tradeskill,retail+forever,sound/spells/tradeskills/herbalismsearchc.ogg,Herbalism
+569818,tradeskill,retail+forever,sound/spells/tradeskills/herbalismsearchd.ogg,Herbalism
+569805,tradeskill,retail+forever,sound/spells/tradeskills/sharpenweapon1.ogg,Sharpening stone
+569826,tradeskill,retail+forever,sound/spells/tradeskills/sharpenweapon2.ogg,Sharpening stone
+569804,tradeskill,retail+forever,sound/spells/tradeskills/sharpenweapon3.ogg,Sharpening stone
+569801,tradeskill,retail+forever,sound/spells/tradeskills/mininghita.ogg,Mining
+569811,tradeskill,retail+forever,sound/spells/tradeskills/mininghitb.ogg,Mining
+569792,tradeskill,retail+forever,sound/spells/tradeskills/mininghitc.ogg,Mining
+569794,tradeskill,retail+forever,sound/spells/tradeskills/mininghitd.ogg,Mining
+569821,tradeskill,retail+forever,sound/spells/tradeskills/mininghite.ogg,Mining
+569814,tradeskill,retail+forever,sound/spells/tradeskills/blacksmithcraftinga.ogg,Blacksmithing
+569822,tradeskill,retail+forever,sound/spells/tradeskills/blacksmithcraftingb.ogg,Blacksmithing
+569799,tradeskill,retail+forever,sound/spells/tradeskills/blacksmithcraftingc.ogg,Blacksmithing
+569809,tradeskill,retail+forever,sound/spells/tradeskills/blacksmithcraftingd.ogg,Blacksmithing
+569819,tradeskill,retail+forever,sound/spells/tradeskills/blacksmithcraftinge.ogg,Blacksmithing
+569820,tradeskill,forever,sound/spells/tradeskills/blacksmithcompletea.ogg,Blacksmithing: finished
+569793,tradeskill,retail+forever,sound/spells/tradeskills/alchemycraftinga.ogg,Alchemy
+569802,tradeskill,retail+forever,sound/spells/tradeskills/alchemycraftingb.ogg,Alchemy
+569812,tradeskill,retail+forever,sound/spells/tradeskills/alchemycraftingc.ogg,Alchemy
+569823,tradeskill,retail+forever,sound/spells/tradeskills/engineering.ogg,Engineering
