@@ -60,8 +60,9 @@ for the load-on-demand sound name indexes; do not duplicate those inventories he
 - `.\tools\check.ps1 <changed .lua files>` (no arguments = whole addon): luacheck plus Lua 5.1
   compile limits. Add no errors or warnings; the tree is at zero.
 - Agents cannot drive the game client, so in-game behavior stays unverified until the player
-  checks it. After deploying, say so and name what would confirm it: `/jq status`, `/jq log`
-  (prints each quieted kit as it plays), `/jq play <id>`, `/jq find <name>`, `/jq list`.
+  checks it. After deploying, say so and name what would confirm it: `/jquiet status`,
+  `/jquiet log` (prints each quieted kit as it plays), `/jquiet play <id>`,
+  `/jquiet find <name>`, `/jquiet list`.
 
 ## Read only what the task needs
 

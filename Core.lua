@@ -669,7 +669,7 @@ local function NotPlayedHere(fileID)
     return soundInfo[fileID] ~= nil and not OnThisClient(fileID)
 end
 
--- Shared by /jq add and the Your sounds page. Returns a message for the player.
+-- Shared by /jquiet add and the Your sounds page. Returns a message for the player.
 local function AddSound(id)
     local s = GetSettings()
     local entry = soundInfo[id]
@@ -1261,7 +1261,7 @@ local function OpenOptions()
     return true
 end
 
--- After /jq add or remove, rebuild the Your sounds rows so an open page shows them.
+-- After /jquiet add or remove, rebuild the Your sounds rows so an open page shows them.
 local function RefreshCustomRows()
     if optionsTable and optionsTable.args.custom then FillCustomArgs(optionsTable.args.custom.args) end
 end
@@ -1333,11 +1333,11 @@ end)
 local function ParseID(arg)
     local ids = ParseIDs(arg)
     if ids and #ids == 1 then return ids[1] end
-    print(PREFIX .. " " .. L["Give a sound file ID, for example /jq play 567525"])
+    print(PREFIX .. " " .. L["Give a sound file ID, for example /jquiet play 567525"])
 end
 
 SLASH_JUSTQUIET1 = "/justquiet"
-SLASH_JUSTQUIET2 = "/jq"
+SLASH_JUSTQUIET2 = "/jquiet"
 SlashCmdList["JUSTQUIET"] = function(msg)
     local cmd, arg = strlower(strtrim(msg or "")):match("^(%S*)%s*(.-)$")
     local s = GetSettings()
@@ -1353,7 +1353,7 @@ SlashCmdList["JUSTQUIET"] = function(msg)
     elseif cmd == "add" or cmd == "remove" then
         local ids = ParseIDs(arg)
         if not ids then
-            print(PREFIX .. " " .. L["Give sound file IDs, for example /jq %s 567525"]:format(cmd))
+            print(PREFIX .. " " .. L["Give sound file IDs, for example /jquiet %s 567525"]:format(cmd))
             return
         end
         for _, id in ipairs(ids) do
@@ -1380,7 +1380,7 @@ SlashCmdList["JUSTQUIET"] = function(msg)
         for _, result in ipairs(list) do
             print("  " .. tostring(result.id) .. "  " .. result.label .. "  |cff808080" .. result.folder .. "|r")
         end
-        print(PREFIX .. " " .. L["%d sound(s) match. Add one with /jq add <id>."]:format(total))
+        print(PREFIX .. " " .. L["%d sound(s) match. Add one with /jquiet add <id>."]:format(total))
         return
     elseif cmd == "list" then
         local count = 0
@@ -1406,12 +1406,12 @@ SlashCmdList["JUSTQUIET"] = function(msg)
         return
     end
     print(PREFIX .. " v" .. ADDON_VERSION)
-    print("|cffFFD700/jq|r - " .. L["Open the options"])
-    print("|cffFFD700/jq toggle|r - " .. L["Turn JustQuiet on or off"])
-    print("|cffFFD700/jq add <id>|r, |cffFFD700/jq remove <id>|r - " .. L["Add or remove sounds by file ID"])
-    print("|cffFFD700/jq find <name>|r - " .. L["Look up a sound's file ID by name"])
-    print("|cffFFD700/jq play <id>|r - " .. L["Hear a sound"])
-    print("|cffFFD700/jq list|r - " .. L["Show the sounds you added"])
-    print("|cffFFD700/jq status|r - " .. L["Show settings"])
-    print("|cffFFD700/jq log|r - " .. L["Print each quieted sound as it plays"])
+    print("|cffFFD700/jquiet|r - " .. L["Open the options"])
+    print("|cffFFD700/jquiet toggle|r - " .. L["Turn JustQuiet on or off"])
+    print("|cffFFD700/jquiet add <id>|r, |cffFFD700/jquiet remove <id>|r - " .. L["Add or remove sounds by file ID"])
+    print("|cffFFD700/jquiet find <name>|r - " .. L["Look up a sound's file ID by name"])
+    print("|cffFFD700/jquiet play <id>|r - " .. L["Hear a sound"])
+    print("|cffFFD700/jquiet list|r - " .. L["Show the sounds you added"])
+    print("|cffFFD700/jquiet status|r - " .. L["Show settings"])
+    print("|cffFFD700/jquiet log|r - " .. L["Print each quieted sound as it plays"])
 end

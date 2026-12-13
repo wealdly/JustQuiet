@@ -277,7 +277,7 @@ def main():
             fails.append("Remove on the Your sounds page did not unmute it or drop the row")
     g.SlashCmdList.JUSTQUIET("add 888888")
     if opt(custom, "c888888") is None:
-        fails.append("/jq add did not show the sound on the Your sounds page")
+        fails.append("/jquiet add did not show the sound on the Your sounds page")
     if g.settingsTouched:
         fails.append("JustQuiet used Blizzard's Settings API")
 
@@ -469,7 +469,7 @@ def main():
         fails.append(f"a broad search reloaded the index or did not cap its results: {custom3.args.note.name()}")
     g3.SlashCmdList.JUSTQUIET("add 111111 222222")
     if not (s3.custom[111111] and s3.custom[222222]):
-        fails.append("/jq add did not take several IDs")
+        fails.append("/jquiet add did not take several IDs")
     # Retail casts with the newer fishing sound; the countdown tick is a named interface kit
     lua4, _ = load(project=1)
     g4 = lua4.globals()

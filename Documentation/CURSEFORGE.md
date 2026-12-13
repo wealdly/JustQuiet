@@ -36,7 +36,7 @@ The **Coverage** choice sets how much of the list is used.
 
 ### Options
 
-Type **/jq** or open Options > AddOns > JustQuiet.
+Type **/jquiet** or open Options > AddOns > JustQuiet.
 
 - **Enable JustQuiet** turns the addon on or off.
 - **Volume** sets how loud the chosen sounds play, starting at 25%.
@@ -71,14 +71,14 @@ The page also lists the cast, reel-in and bobber splash. They tell you what your
 
 ### Commands
 
-- **/jq** opens the options
-- **/jq toggle** turns JustQuiet on or off
-- **/jq add &lt;id&gt;** and **/jq remove &lt;id&gt;** add or remove sounds by file ID
-- **/jq find &lt;name&gt;** looks up a sound's file ID by name
-- **/jq play &lt;id&gt;** plays a sound
-- **/jq list** shows the sounds you added
-- **/jq status** shows your settings
-- **/jq log** prints each sound as JustQuiet quiets it
+- **/jquiet** opens the options
+- **/jquiet toggle** turns JustQuiet on or off
+- **/jquiet add &lt;id&gt;** and **/jquiet remove &lt;id&gt;** add or remove sounds by file ID
+- **/jquiet find &lt;name&gt;** looks up a sound's file ID by name
+- **/jquiet play &lt;id&gt;** plays a sound
+- **/jquiet list** shows the sounds you added
+- **/jquiet status** shows your settings
+- **/jquiet log** prints each sound as JustQuiet quiets it
 
 ### For addon authors
 

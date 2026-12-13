@@ -32,7 +32,7 @@ The **Coverage** choice sets how much of the list is used.
 
 ## Options
 
-Type `/jq` or open Options > AddOns > JustQuiet.
+Type `/jquiet` or open Options > AddOns > JustQuiet.
 
 - **Enable JustQuiet** turns the addon on or off.
 - **Volume** sets how loud the chosen sounds play, starting at 25%.
@@ -90,7 +90,7 @@ appear as you type. Each has a **Play** button so you can check it is the right 
 ones you want and press **Add ticked sounds**. One sound is often several files the game picks between,
 so JustQuiet then offers the rest of that set.
 
-You can also type one or more file IDs there, or use `/jq add <id>`. Give a sound your own name
+You can also type one or more file IDs there, or use `/jquiet add <id>`. Give a sound your own name
 with its **Rename** button. An added sound is muted like most of the list. Please tell us about it
 too, so it can join the list.
 
@@ -101,14 +101,14 @@ search or add there. If you switch it off, adding by file ID still works.
 
 | Command | What it does |
 |---|---|
-| `/jq` | Open the options |
-| `/jq toggle` | Turn JustQuiet on or off |
-| `/jq add <id>` / `/jq remove <id>` | Add or remove sounds by file ID |
-| `/jq find <name>` | Look up a sound's file ID by name |
-| `/jq play <id>` | Play a sound |
-| `/jq list` | Show the sounds you added |
-| `/jq status` | Show your settings |
-| `/jq log` | Print each sound as JustQuiet quiets it |
+| `/jquiet` | Open the options |
+| `/jquiet toggle` | Turn JustQuiet on or off |
+| `/jquiet add <id>` / `/jquiet remove <id>` | Add or remove sounds by file ID |
+| `/jquiet find <name>` | Look up a sound's file ID by name |
+| `/jquiet play <id>` | Play a sound |
+| `/jquiet list` | Show the sounds you added |
+| `/jquiet status` | Show your settings |
+| `/jquiet log` | Print each sound as JustQuiet quiets it |
 
 ## Notes
 

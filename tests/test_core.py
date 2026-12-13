@@ -1,7 +1,7 @@
 """Behavior test for Core.lua under stubbed WoW APIs (pip install lupa).
 
 Logs in on each client and checks which files get muted for the default Coverage, then
-exercises /jq toggle, add, remove and the PlaySound replay.
+exercises /jquiet toggle, add, remove and the PlaySound replay.
 Run: python tests/test_core.py
 """
 import csv
@@ -68,6 +68,15 @@ def run(client):
     slash = g.SlashCmdList["JUSTQUIET"]
     fails = []
 
+    # /jq belongs to another addon in the same family; a shared alias leaves one unreachable
+    aliases = []
+    i = 1
+    while g[f"SLASH_JUSTQUIET{i}"] is not None:
+        aliases.append(g[f"SLASH_JUSTQUIET{i}"])
+        i += 1
+    if aliases != ["/justquiet", "/jquiet"]:
+        fails.append(f"slash commands are {aliases}, expected /justquiet and /jquiet")
+
     want = expected(client, 2)
     if muted() != want:
         fails.append(f"coverage 2 muted {len(muted())}, expected {len(want)}")
@@ -85,15 +94,15 @@ def run(client):
 
     slash("add 123456789")
     if 123456789 not in muted():
-        fails.append("custom sound not muted after /jq add")
+        fails.append("custom sound not muted after /jquiet add")
     slash("remove 123456789")
     if 123456789 in muted():
-        fails.append("custom sound still muted after /jq remove")
+        fails.append("custom sound still muted after /jquiet remove")
 
     some = sorted(want3)[0]
     slash(f"remove {some}")
     if some in muted():
-        fails.append("listed sound still muted after /jq remove")
+        fails.append("listed sound still muted after /jquiet remove")
 
     # replay: pick a kit that plays a muted file; the replay must happen with the file unmuted
     kit = next(iter(k for k, files in ns.KIT_FILES.items() if any(int(f) in muted() for f in files.values())), None)

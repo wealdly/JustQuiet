@@ -11,7 +11,7 @@ All commands run from the checkout root.
    per client the TOC's Interface line lists. Unknown WoW globals are no-op stubs, so this
    catches syntax and file-scope errors, not behavior. `Libs/` and XML are skipped.
 2. Each `tests/test_*.py` in its own process:
-   - `test_core.py`: login on each client, default-Coverage mutes, `/jq` toggle/add/remove and
+   - `test_core.py`: login on each client, default-Coverage mutes, `/jquiet` toggle/add/remove and
      the PlaySound replay.
    - `test_panel.py`: the AceConfig options (never Blizzard's `Settings` API), per-sound
      choices, the Your sounds page, name index loading, fishing options.
