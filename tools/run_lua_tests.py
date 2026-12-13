@@ -1,7 +1,8 @@
 """Run this addon's offline checks (pip install lupa).
 
-1. Load test: every Lua file the TOC loads is compiled and run at file scope under Lua 5.1,
-   once per client the TOC's Interface line lists (Retail 12.x, WoW Forever 1.x). Missing WoW
+1. Load test: every Lua file a TOC loads is compiled and run at file scope under Lua 5.1,
+   once per client that TOC's Interface line lists (Retail 12.x, WoW Forever 1.x). The root TOC
+   and each companion addon's TOC (<folder>/<folder>.toc) are loaded separately. Missing WoW
    globals are permissive no-op stubs, so this catches syntax errors and file-scope failures,
    not behavior. XML entries and vendored libraries (Libs/) are skipped.
 2. Every existing test: test_*.py in the addon root or tests/, each run in its own process.
@@ -19,7 +20,6 @@ except ImportError:
     sys.exit("needs Lua 5.1 bindings: pip install lupa")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-NAME = os.path.basename(ROOT)
 
 # Any global the game would provide resolves to a callable, indexable, writable stub.
 STUBS = r"""
@@ -38,23 +38,32 @@ setmetatable(_G, { __index = function(t, k) local v = stub(); rawset(t, k, v); r
 """
 
 
-def toc_info():
+def find_tocs():
     tocs = glob.glob(os.path.join(ROOT, "*.toc")) or glob.glob(os.path.join(ROOT, "*.toc_"))
     if not tocs:
         sys.exit("no TOC found")
+    # Companion addons (the per-client name indexes) ship as their own folders beside this one.
+    companions = [t for t in glob.glob(os.path.join(ROOT, "*", "*.toc"))
+                  if os.path.basename(t)[:-4] == os.path.basename(os.path.dirname(t))]
+    return [tocs[0]] + sorted(companions)
+
+
+def toc_info(toc):
+    base = os.path.relpath(os.path.dirname(toc), ROOT)
     files, clients = [], []
-    for line in open(tocs[0], encoding="utf-8-sig").read().splitlines():
+    for line in open(toc, encoding="utf-8-sig").read().splitlines():
         line = line.strip()
         if line.startswith("## Interface:"):
             for value in line.split(":", 1)[1].split(","):
                 value = int(value.strip())
                 clients.append(("forever" if value < 20000 else "retail", value))
         elif line and not line.startswith("#"):
-            files.append(line.replace("\\", "/"))
+            rel = line.replace("\\", "/")
+            files.append(rel if base == "." else f"{base.replace(os.sep, '/')}/{rel}")
     return files, clients
 
 
-def load_test(files, clients):
+def load_test(name, files, clients):
     failures = 0
     for client, interface in clients:
         lua = lua51.LuaRuntime(unpack_returned_tuples=True)
@@ -65,7 +74,7 @@ def load_test(files, clients):
             if not rel.lower().endswith(".lua") or rel.startswith("Libs/"):
                 continue
             try:
-                run(os.path.join(ROOT, rel), NAME, ns)
+                run(os.path.join(ROOT, rel), name, ns)
                 print(f"PASS [{client}] load {rel}")
             except Exception as err:  # noqa: BLE001 - report every Lua error
                 failures += 1
@@ -89,8 +98,11 @@ def existing_tests():
 
 def main():
     os.chdir(ROOT)
-    files, clients = toc_info()
-    failures = load_test(files, clients) + existing_tests()
+    failures = 0
+    for toc in find_tocs():
+        files, clients = toc_info(toc)
+        failures += load_test(os.path.splitext(os.path.basename(toc))[0], files, clients)
+    failures += existing_tests()
     print(f"{failures} failure(s)")
     return 1 if failures else 0
 

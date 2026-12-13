@@ -16,6 +16,7 @@ ignore:
     - .luacheckrc
     - .pkgmeta
     - README.md
+    - AGENTS.md
     - CHANGELOG.md
     - UNRELEASED.md
     - Documentation

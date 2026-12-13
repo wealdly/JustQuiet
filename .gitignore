@@ -1,8 +1,25 @@
+# Build artifacts
+dist/
+
 # Development files
-.claude/
-CLAUDE.md
+.luarc.json
 .vscode/
 *.code-workspace
 
-# Python bytecode caches
+# Python bytecode caches and virtual environments
 __pycache__/
+*.pyc
+.venv/
+
+# luacheck binary: dev-only, platform-specific; tools/check.ps1 falls back to ..\JustAC\tools.
+tools/luacheck.exe
+
+# Duplicate nested lib folders (packaging artifact)
+Libs/AceConfig-3.0/AceConfig-3.0/
+Libs/AceGUI-3.0/AceGUI-3.0/
+Libs/CallbackHandler-1.0/CallbackHandler-1.0/
+Libs/LibStub/LibStub/
+
+# Claude Code session files and private instructions (per machine).
+.claude/
+CLAUDE.md
