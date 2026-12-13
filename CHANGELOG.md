@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-13
+
+### Changed
+
+- The short chat command is now **/jquiet**. **/jq** no longer opens JustQuiet, so it cannot clash with another addon that uses the same command. **/justquiet** still works.
+
 ## [1.5.0] - 2026-12-08
 
 ### Sounds
