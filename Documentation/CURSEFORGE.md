@@ -51,7 +51,7 @@ Type **/jquiet** or open Options > AddOns > JustQuiet.
 JustQuiet plays a sound at your Volume setting wherever an addon can. That covers interface sounds and a few of your own actions. Most other sounds can only be switched off.
 
 - **Quieter:** the quest log, spellbook and map opening and closing, turning pages, quest text writing out, countdown ticks (and talents on WoW Forever). Your own eating, drinking and skinning play quieter too, and the fishing cast and reel-in if you tick them.
-- **Never muted unless you tick it:** the fishing cast, reel-in and bobber splash, since they tell you what your line is doing. Coverage and category checkboxes leave them alone. If you tick the bobber splash yourself, it still plays while your own line is out.
+- **Never muted unless you tick it:** the fishing cast, reel-in and bobber splash, since they tell you what your line is doing. Coverage and category checkboxes leave them alone. If you tick the bobber splash yourself, it still plays while you fish.
 - **Listed but off unless you tick them:** mining, blacksmithing, alchemy and engineering, on the Tradeskills page.
 - **Silent below 100%:** everything else, such as other players eating, drinking and fishing, emotes, picking up items and sounds in the world.
 
@@ -59,13 +59,19 @@ To get a silenced sound back, untick it or its category. Setting Volume to 100% 
 
 ### Fishing
 
-The **Fishing** page has three options that apply only while your own line is out, so your bite stands out. Coverage never turns them on; the Fishing checkbox turns on all three, or pick them one by one.
+The **Fishing** page has options that apply only while you fish (a fishing pole in your hand or your line out), so your bite stands out. Coverage never turns them on; the Fishing checkbox turns them all on, or pick them one by one.
 
-- **Mute other splashing** silences characters and creatures wading through or dropping into water nearby, which can sound like a bite.
+- **Shore creatures** (crabs, frogs, turtles, fish, birds) silences their footsteps and idle sounds nearby. Their combat sounds still play.
+- **Mute other splashing** silences splashes that can sound like a bite: characters and creatures wading or dropping into water, splashing water and bobbing buoys.
+- **Waves and waterfalls** silences waves on the shore and waterfalls nearby.
+- **Dock and boat creaks** silences creaking ropes, docks and boats nearby.
 - **Turn down water and other ambience** lowers the game's Ambience volume, which carries the sound of the water.
 - **Turn down music** lowers the game's Music volume.
+- **Sound in background** keeps the game's sound on while another window is in front, so you still hear your bite.
 
-A slider sets how loud ambience and music play while you fish. Your own volume settings are put back when your line comes in. These options are in testing.
+If a fishing helper addon's bar has a **Loud** button, it turns these options on and off while JustQuiet is on, so the two never change the same volumes.
+
+A slider sets how loud ambience and music play while you fish. Your own volume settings are put back when you stop fishing. These options are in testing.
 
 The page also lists the cast, reel-in and bobber splash. They tell you what your line is doing, so Coverage and the Fishing checkbox never mute them, and each carries a warning. Only their own checkboxes mute them.
 
@@ -86,7 +92,7 @@ The sound list is a plain CSV in the GitHub repo at Data/sounds.csv. It is publi
 
 ### Notes
 
-- Your volume settings and all other sounds stay the same, unless you turn on the fishing options, which change Ambience and Music only while your line is out.
+- Your volume settings and all other sounds stay the same, unless you turn on the fishing options, which change Ambience and Music only while you fish.
 - Removing JustQuiet? Untick **Enable JustQuiet** first. If you only disable it in the AddOns list, its sounds stay muted until you restart the game.
 - Works on **Retail** and **WoW Forever**.
 - Missing a sound? Leave a comment or open a GitHub issue and tell us what you were doing when you heard it.

@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- Copyright (C) 2026 wealdly
--- Sound categories in display order. The sounds in each come from Data/sounds.csv (generated
+-- Sound categories in display order: by Coverage level, then Fishing, which is not a kind of
+-- sound but a helper for one activity. The sounds in each come from Data/sounds.csv (generated
 -- into Sounds.lua). tier: the Coverage level that turns the category on. 1 = strongest
 -- triggers in misophonia research, 2 = other common triggers, 3 = everything on the list,
 -- 4 = never by Coverage, only by the category's own checkbox.
@@ -32,6 +33,12 @@ ns.CATEGORIES = {
         tier = 2,
     },
     {
+        key = "tradeskill",
+        label = "Tradeskills",
+        tooltip = "Cooking, tailoring, leatherworking, herbalism and sharpening stones. Mining, blacksmithing, alchemy and engineering are listed too, but only their own checkboxes mute them.",
+        tier = 2,
+    },
+    {
         key = "paper",
         label = "Paper, pages and writing",
         tooltip = "Page turns, the quest log, spellbook and map, parchment, books, and quill scratching while quest text writes out.",
@@ -44,22 +51,10 @@ ns.CATEGORIES = {
         tier = 3,
     },
     {
-        key = "tradeskill",
-        label = "Tradeskills",
-        tooltip = "Cooking, tailoring, leatherworking, herbalism and sharpening stones. Mining, blacksmithing, alchemy and engineering are listed too, but only their own checkboxes mute them.",
-        tier = 2,
-    },
-    {
         key = "drip",
         label = "Dripping water",
         tooltip = "Water, oil and other drips in caves and buildings. Drips mixed into a whole cave's ambience are not included.",
         tier = 3,
-    },
-    {
-        key = "fishing",
-        label = "Fishing",
-        tooltip = "Cuts distractions while your own line is out: other splashing, ambience and music. The cast, reel-in and bobber splash are muted only by their own checkboxes.",
-        tier = 4, -- it changes the game's own volume settings, so only its checkbox turns it on
     },
     {
         key = "hiss",
@@ -72,5 +67,11 @@ ns.CATEGORIES = {
         label = "Whistling, clapping and ticking",
         tooltip = "The whistle and clap emotes, knuckle cracking, a ticking clock and countdown ticks.",
         tier = 3,
+    },
+    {
+        key = "fishing",
+        label = "Fishing",
+        tooltip = "Cuts distractions while you fish: other splashing, waves, creaking, shore creatures, ambience and music. The cast, reel-in and bobber splash are muted only by their own checkboxes.",
+        tier = 4, -- it changes the game's own volume settings, so only its checkbox turns it on
     },
 }

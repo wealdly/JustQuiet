@@ -31,7 +31,11 @@ muted = {}
 function MuteSoundFile(id) muted[id] = true end
 function UnmuteSoundFile(id) muted[id] = nil end
 hooks = {}
-function hooksecurefunc(name, fn) hooks[name] = fn end
+function hooksecurefunc(a, b, c)
+    if type(a) ~= "table" then hooks[a] = b; return end
+    local orig = a[b]
+    a[b] = function(...) local r = orig(...); c(...); return r end
+end
 played = {}
 C_Sound = { PlaySoundWithOptions = function(o) played[#played + 1] = { kit = o.soundKitID, volume = o.volumeOverride } end }
 function PlaySoundFile(id) played[#played + 1] = { file = id } end
@@ -323,10 +327,26 @@ def main():
     fishing_sounds = splash + [569807, 569808]
     if any(g3.muted[f] for f in fishing_sounds) or any(opt(fishing3, "s" + str(f)).get() for f in fishing_sounds):
         fails.append("Coverage or the Fishing category muted a fishing sound")
-    for key in ("splashes", "ambience", "music"):
+    for key in ("splashes", "waves", "creaks", "crabs", "frogs", "turtles", "fish", "birds", "ambience", "music", "background"):
         if not fishing3.args[key].get() or g3.JustQuietSettings.fishing[key] is not None:
             fails.append(f"turning on all of Fishing did not turn on {key}")
     cast = opt(fishing3, "s569807")
+    # The fishing sounds sit folded below the options, the bobber splash last.
+    bobber_row = opt(fishing3, "s568970")
+    if not cast.hidden() or cast.order <= fishing3.args.fishingSounds.order or bobber_row.order <= cast.order:
+        fails.append("the fishing sounds are not folded below the options with the splash last")
+    a3 = fishing3.args
+    if not (a3.splashes.order < a3.crabs.order < a3.volumeHeader.order < a3.ambience.order < a3.music.order
+            < a3.level.order < a3.background.order) or not a3.reset.hidden():
+        fails.append("the Fishing page is not grouped as silence, then game volumes, with the reset folded")
+    tree = g3.options.args
+    if not (tree.sounds_eating.order < tree.sounds_tradeskill.order < tree.sounds_paper.order
+            < tree.sounds_hands.order < tree.sounds_fishing.order < tree.custom.order):
+        fails.append("the categories are not ordered by Coverage level with Fishing last")
+    fishing3.args.fishingSounds.func()
+    if cast.hidden() or "Minus" not in fishing3.args.fishingSounds.name():
+        fails.append("opening the fishing sounds did not show them")
+    fishing3.args.fishingSounds.func()
     if "(warning)" not in cast.name or "what your line is doing" not in cast.desc:
         fails.append("the fishing cast row carries no warning")
     fishing3.args.whole.set(None, False)
@@ -355,7 +375,7 @@ def main():
     if not all(g3.muted[f] for f in splash):
         fails.append("channeling another spell left the bobber splash playing")
     bobber = opt(g3.options, "sounds_fishing", "s568970")
-    if "(quieter)" in bobber.name or "your own fishing line is out" not in bobber.desc:
+    if "(quieter)" in bobber.name or "unless you are fishing" not in bobber.desc:
         fails.append(f"the bobber splash row does not explain when it plays: {bobber.desc}")
     if "(warning)" not in bobber.name or "how you hear a bite" not in bobber.desc:
         fails.append("the bobber splash row carries no warning")
@@ -651,6 +671,111 @@ def main():
         fails.append("1e3 was read as file ID 1000")
     custom6.args.find.set(None, "")
 
+    # Holding a fishing pole counts as fishing, between casts too; putting it away ends it.
+    pole = r"""
+JustQuietSettings = { coverage = 2, fishing = { splashes = true } }
+mainHand = 6256
+function GetInventoryItemID(_, slot) if slot == 16 then return mainHand end end
+C_Item = { GetItemInfoInstant = function(id)
+    if id == 6256 then return id, "Weapon", "Fishing Poles", "INVTYPE_2HWEAPON", 0, 2, 20 end
+    return id, "Weapon", "Swords", "INVTYPE_WEAPON", 0, 2, 7
+end }
+function equip(id)
+    mainHand = id
+    for _, f in ipairs(frames) do
+        if f.onEvent and f.events.PLAYER_EQUIPMENT_CHANGED then f.onEvent(f, "PLAYER_EQUIPMENT_CHANGED", 16) end
+    end
+end
+"""
+    lua11, _ = load(pole, project=18)
+    g11 = lua11.globals()
+    if not g11.muted[540252]:
+        fails.append("holding a fishing pole at login did not count as fishing")
+    cue(g11, "UNIT_SPELLCAST_CHANNEL_START", "player", 7620)
+    cue(g11, "UNIT_SPELLCAST_CHANNEL_STOP", "player", 7620)
+    if not g11.muted[540252]:
+        fails.append("reeling in with the pole still in hand ended fishing")
+    g11.equip(1234)
+    if g11.muted[540252]:
+        fails.append("putting the fishing pole away did not end fishing")
+    cue(g11, "UNIT_SPELLCAST_CHANNEL_START", "player", 7620)
+    if not g11.muted[540252]:
+        fails.append("a line out without a pole in hand did not count as fishing")
+    cue(g11, "UNIT_SPELLCAST_CHANNEL_STOP", "player", 7620)
+    g11.equip(6256)
+    if not g11.muted[540252]:
+        fails.append("equipping a fishing pole did not start fishing")
+    # Sound in background goes on while fishing and back to the player's own setting afterwards.
+    g11.cvars.Sound_EnableSoundWhenGameIsInBG = "0"
+    opt(g11.options, "sounds_fishing", "background").set(None, True)
+    if g11.cvars.Sound_EnableSoundWhenGameIsInBG != "1":
+        fails.append(f"Sound in background was not turned on while fishing: {g11.cvars.Sound_EnableSoundWhenGameIsInBG}")
+    g11.equip(1234)
+    if g11.cvars.Sound_EnableSoundWhenGameIsInBG != "0":
+        fails.append(f"Sound in background was not put back after fishing: {g11.cvars.Sound_EnableSoundWhenGameIsInBG}")
+
+    # A fishing helper's loud button turns JustQuiet's Fishing options on and off instead, and
+    # its own volume change is turned off through its own click; with JustQuiet off it is left alone.
+    helper = r"""
+C_AddOns.IsAddOnLoaded = function(name) return name == "Mastercraft" end
+MastercraftDB = { settings = { fishSound = true } }
+helperClicks = 0
+local label, icon = { text = "Loud" }, { gray = false }
+function label:SetText(t) self.text = t end
+function icon:SetDesaturated(v) self.gray = v end
+local sound = { label = label, icon = icon, scripts = {} }
+function sound:GetScript(k) return self.scripts[k] end
+function sound:SetScript(k, fn) self.scripts[k] = fn end
+sound:SetScript("OnClick", function()
+    helperClicks = helperClicks + 1
+    MastercraftDB.settings.fishSound = not MastercraftDB.settings.fishSound
+    MastercraftFishBar:Refresh()
+end)
+function sound:Tip() GameTooltip:AddLine("Louder splash") end
+MastercraftFishBar = { sound = sound }
+function MastercraftFishBar:Refresh()
+    label:SetText(MastercraftDB.settings.fishSound and "Loud" or "Sound")
+    icon:SetDesaturated(not MastercraftDB.settings.fishSound)
+end
+tipLines = {}
+GameTooltip = { AddLine = function(_, t) tipLines[#tipLines + 1] = t end }
+"""
+    lua10, _ = load(helper, project=18)
+    g10 = lua10.globals()
+    hb = g10.MastercraftFishBar.sound
+    fish10 = opt(g10.options, "sounds_fishing")
+    if g10.MastercraftDB.settings.fishSound or g10.helperClicks != 1:
+        fails.append("the helper's loud mode was not turned off through its own click")
+    if hb.label.text != "Sound" or not hb.icon.gray:
+        fails.append(f"the helper button does not show JustQuiet's Fishing as off: {hb.label.text}")
+    hb.scripts["OnClick"](hb)
+    if not fish10.args.whole.get() or hb.label.text != "Quiet" or hb.icon.gray:
+        fails.append(f"the helper button did not turn JustQuiet's Fishing on: {hb.label.text}")
+    if g10.MastercraftDB.settings.fishSound or g10.helperClicks != 1:
+        fails.append("the helper button turned the helper's loud mode back on")
+    hb.Tip(hb)
+    if not any("JustQuiet fishing" in str(line) for line in g10.tipLines.values()):
+        fails.append("the helper button's tooltip does not describe JustQuiet's Fishing")
+    hb.scripts["OnClick"](hb)
+    if fish10.args.whole.get() or hb.label.text != "Sound":
+        fails.append("a second click on the helper button did not turn JustQuiet's Fishing off")
+    opt(g10.options, "general", "enabled").set(None, False)
+    hb.scripts["OnClick"](hb)
+    if not g10.MastercraftDB.settings.fishSound or hb.label.text != "Loud" or fish10.args.whole.get():
+        fails.append("with JustQuiet off the helper button did not work as the helper made it")
+    opt(g10.options, "general", "enabled").set(None, True)
+    if g10.MastercraftDB.settings.fishSound or hb.label.text != "Sound":
+        fails.append("turning JustQuiet back on did not take the helper button over again")
+    # With the helper's fishing module off its loud mode is off too: no click, so no click sound.
+    g10.MastercraftDB.settings.fishing = False
+    g10.MastercraftDB.settings.fishSound = True
+    clicks = g10.helperClicks
+    opt(g10.options, "general", "enabled").set(None, False)
+    opt(g10.options, "general", "enabled").set(None, True)
+    cue(g10, "UNIT_SPELLCAST_CHANNEL_START", "player", 7620)
+    if g10.helperClicks != clicks:
+        fails.append("the helper's loud button was clicked while its fishing module was off")
+
     # Fishing page: while the player's own line is out, other splashing is muted and the
     # chosen game volumes are turned down; both are undone when the line comes in.
     lua8, _ = load("JustQuietSettings = { coverage = 3, categories = { drip = true } }", project=18)
@@ -662,16 +787,24 @@ def main():
     general8 = opt(g8.options, "general", "cat_fishing")
     if any(c.isdigit() for c in general8.name) or "sounds." in general8.desc:
         fails.append("the Fishing checkbox counts sounds it never mutes")
-    wade = 540252
+    wade, crab, wave, buoy = 540252, 546434, 839955, 566209
     cue(g8, "UNIT_SPELLCAST_CHANNEL_START", "player", 7620)
-    if g8.muted[wade] or g8.cvars.Sound_AmbienceVolume != "0.6" or g8.cvarWrites:
+    if g8.muted[wade] or g8.muted[crab] or g8.cvars.Sound_AmbienceVolume != "0.6" or g8.cvarWrites:
         fails.append("fishing changed splashes or volumes with the fishing options off")
     cue(g8, "UNIT_SPELLCAST_CHANNEL_STOP", "player", 7620)
     page8.args.splashes.set(None, True)
+    page8.args.crabs.set(None, True)
+    page8.args.waves.set(None, True)
     page8.args.ambience.set(None, True)
+    if g8.muted[crab]:
+        fails.append("crab footsteps were muted while the line was in")
     if g8.muted[wade] or g8.cvarWrites or not page8.args.level.disabled() is False:
         fails.append("the fishing options acted while the line was in")
     cue(g8, "UNIT_SPELLCAST_CHANNEL_START", "player", 7620)
+    if not g8.muted[wave] or not g8.muted[buoy] or g8.muted[615573]:
+        fails.append("casting did not mute waves and buoys alone (creaks are off)")
+    if not g8.muted[crab] or g8.muted[546423]:
+        fails.append("casting did not mute crab footsteps alone (the crab's aggro sound must still play)")
     if not g8.muted[wade] or float(g8.cvars.Sound_AmbienceVolume) != 0 or g8.cvars.Sound_MusicVolume != "0.4":
         fails.append("casting did not mute other splashing and turn ambience down, or touched music")
     if g8.muted[568970]:
@@ -685,7 +818,7 @@ def main():
     if float(g8.cvars.Sound_AmbienceVolume) != 0.2:
         fails.append("the fishing level slider did not set ambience")
     cue(g8, "UNIT_SPELLCAST_CHANNEL_STOP", "player", 7620)
-    if g8.muted[wade] or float(g8.cvars.Sound_AmbienceVolume) != 0.6 or s8.fishing.saved.ambience is not None:
+    if g8.muted[wade] or g8.muted[crab] or float(g8.cvars.Sound_AmbienceVolume) != 0.6 or s8.fishing.saved.ambience is not None:
         fails.append("reeling in did not restore splashes and the ambience volume")
     cue(g8, "UNIT_SPELLCAST_CHANNEL_START", "player", 7620)
     s8.enabled = False

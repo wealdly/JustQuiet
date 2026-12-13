@@ -38,9 +38,12 @@ local soundInfo = {} -- fileID -> entry from ns.SOUNDS
 local mutedByUs      -- fileID -> true, saved so a /reload can undo mutes the player removed
 local ownCall = false
 local replaying = false
-local fishing = false -- the player's fishing line is out
+-- The player is fishing while their own line is out or a fishing pole is in their main hand,
+-- so the fishing options hold between casts instead of coming and going with every line.
+local fishing, lineOut, holdingPole = false, false, false
+local SyncHelperButton -- set with the fishing helper takeover below
 -- The bobber splash. The game does not say whose bobber splashed, so these are left to play
--- while the player's own line is out, to keep the bite audible, and are muted otherwise.
+-- while the player fishes, to keep the bite audible, and are muted otherwise.
 local WHILE_FISHING = { [568970] = true, [569044] = true, [569285] = true, [569816] = true }
 -- Fishing sounds that tell the player what their line is doing: the cast, the reel-in and the
 -- bobber splash. Neither Coverage nor a category checkbox ever mutes them, only their own.
@@ -56,16 +59,75 @@ for _, fileID in ipairs({ 569801, 569811, 569792, 569794, 569821, 569814, 569822
     OWN_CHECKBOX[fileID] = true
 end
 -- Splashes that are easy to take for a bite: characters and creatures wading through shallow
--- water or dropping into it. Muted only while the player's line is out, and only if they ask.
+-- water or dropping into it. Muted only while the player fishes, and only if they ask.
 local SPLASH_FILES = {
     540249, 540250, 540251, 540252, 540253, 540254, 540255, 540256, 540257, 540258, 540259,
     540260, 540261, 540262, 540263, -- wading footsteps
     540231, 540232, 540233,         -- entering water
+    -- splashing water and bobbing buoys placed in the world
+    565760, 565900, 566209, 566262, 1020191, 1020192, 1020193, 1020194, 1020195, 1020196,
+    1020197, 1020198, 1020199, 1020200,
 }
--- Game volume settings that can be turned down while the line is out: the Ambience one carries
--- the sound of the water itself. What the player had is kept in settings.fishing.saved until
+-- Water and boat noise around fishing spots: waves, waterfalls and creaking ropes, docks and boats.
+-- Most of it plays as sound effects, so turning the Ambience volume down does not reach it.
+local NOISE_FILES = {
+    waves = {
+        565772, 566653, 566760, 567236, 567237, 567249, 567252, 567260, 567263, 567264,
+        567267, 567268, 567269, 839242, 839955, 839957, 839959, 839961, 839963, 839965,
+        839967, 839969, 839971, 839973, 3720485, 3720487, 3720489, 3720491, 3720493, 4217116,
+        4217118, 4217120, 4217142, 4217144, 4217146, 5163499, 5163501, 5163503, 5746498, 5746500,
+        5746502, 5746504, 6788140, 6788142, 6788144, 6788146, 6788148, 6788150, 6788152, 6788154,
+        6788156, 6788158, 6788462, 6788464, 6788466, 6788468, 6788470, 6788472, 6788474, 6788476,
+        6788478, 6788480, 6788782, 6788784, 6788786, 6788788, 6788790, 6788792, 6788794, 6788796,
+        6788798, 6788800,
+    },
+    creaks = {
+        565935, 565937, 566058, 566282, 566825, 595496, 596501, 597254, 597446, 597503,
+        615573, 615575, 615577, 615579, 615581, 615583, 615585, 1839265, 1839266, 1839267,
+        1839268, 1839269, 1839270, 1839271, 1839272, 1839273, 1888875, 1888876, 1888877, 1888878,
+        1888879, 1888880, 1888881, 1888882, 1888883, 1888884, 1888885, 1888886, 1888893, 1888894,
+    },
+}
+-- Shore creatures' footsteps and idle sounds, which mask the bite. Their combat and alert
+-- sounds are left alone. Muted only while the player fishes, and only if they ask.
+local SHORE_KEYS = { "crabs", "frogs", "turtles", "fish", "birds" }
+local SHORE_NAMES = { crabs = L["Crabs"], frogs = L["Frogs"], turtles = L["Turtles"], fish = L["Fish"],
+    birds = L["Birds"] }
+local SHORE_FILES = {
+    crabs = {
+        546425, 546427, 546430, 546434, 4683209, 4683213, 4683215, 4683217, 4683219, 4683221,
+        4683223, 4683225, 4683227, 4683229, 4683231, 4683233, 4683235, 4683237, 4683239, 4683241,
+        4683243, 4683245, 4683247, 4683593, 4683595, 4683597, 4683599, 4683601, 4683603, 4683605,
+        4683607, 4683609, 4683611, 4683613, 4683615, 4683617, 4683619, 4683621, 4683624, 4683626,
+        4683628, 4683630, 4683633, 4683688, 4683690, 4683692, 4683694, 4683696, 4683698, 4683700,
+        4683702, 4683704, 4683706, 4683708, 4686108, 4686110, 4686112, 4686114, 4686116, 4686118,
+        4686120, 4686122, 4686124, 4686126, 4686128, 4686130, 4686287, 4686289, 4686291, 4686293,
+        4686295, 4686297, 4686299, 4686301, 4686303, 4686305, 4686307, 4686309, 4686311, 4686313,
+        4686315, 4686317, 4686319, 4686321, 4686323, 4686325, 4688321, 4688323, 4688325, 4688327,
+        4688329, 4688331, 4688333, 4688335, 4688337, 4688339, 4688341, 4688343, 4688345,
+    },
+    frogs = {
+        549325, 549326, 549327, 565614, 566006, 566428, 566569, 566949,
+    },
+    turtles = {
+        4699083, 4699085,
+    },
+    fish = {
+        540098, 540103, 540165, 540184, 5569132, 5569134, 5569136, 5569138, 5569140, 5569185,
+        5569187, 5569189, 5569191, 5569193, 5569195, 5569197, 5569199, 5569478, 5569480, 5569482,
+        5569484,
+    },
+    birds = {
+        1067029, 1067030, 1067031, 1067032, 1067033, 1067034, 1067035, 1067036, 1067037, 1067038,
+    },
+}
+-- Game sound settings changed while the player fishes: Ambience (which carries the sound of the
+-- water) and Music are turned down, and sound in the background is turned on. What the player had is kept in settings.fishing.saved until
 -- it is put back, so a game that closes mid-cast is repaired at the next login.
-local DUCK_CVARS = { ambience = "Sound_AmbienceVolume", music = "Sound_MusicVolume" }
+local DUCK_CVARS = { ambience = "Sound_AmbienceVolume", music = "Sound_MusicVolume",
+    background = "Sound_EnableSoundWhenGameIsInBG" }
+-- Settings turned to a fixed value while fishing rather than to the fishing level.
+local FISHING_VALUE = { background = 1 }
 
 local function ReadVolume(cvar)
     local get = GetCVar
@@ -164,7 +226,7 @@ local function IsSoundOn(fileID)
     return DefaultOn(fileID)
 end
 
--- Turn the chosen game volumes down while the line is out, and put them back afterwards.
+-- Change the chosen game sound settings while the player fishes, and put them back afterwards.
 local function FishingOption(key)
     local value = GetSettings().fishing[key]
     if value ~= nil then return value end
@@ -195,8 +257,11 @@ local function ApplyFishingVolumes(s)
                     f.saved[key] = now
                 end
                 if saved ~= nil then
-                    local level = f.level / 100
-                    if level > saved then level = saved end -- never louder than the player had it
+                    local level = FISHING_VALUE[key]
+                    if level == nil then
+                        level = f.level / 100
+                        if level > saved then level = saved end -- never louder than the player had it
+                    end
                     if now ~= level then WriteVolume(cvar, level) end
                     wrote[key] = level
                 end
@@ -230,9 +295,23 @@ local function ApplyMutes()
             if on then fileLevel[fileID] = volume end
         end
     end
-    if s.enabled and fishing and s.fishing and FishingOption("splashes") then
-        for _, fileID in ipairs(SPLASH_FILES) do fileLevel[fileID] = 0 end
+    if s.enabled and fishing and s.fishing then
+        if FishingOption("splashes") then
+            for _, fileID in ipairs(SPLASH_FILES) do fileLevel[fileID] = 0 end
+        end
+        for key, files in pairs(NOISE_FILES) do
+            if FishingOption(key) then
+                for _, fileID in ipairs(files) do fileLevel[fileID] = 0 end
+            end
+        end
+        for _, key in ipairs(SHORE_KEYS) do
+            if FishingOption(key) then
+                for _, fileID in ipairs(SHORE_FILES[key]) do fileLevel[fileID] = 0 end
+            end
+        end
     end
+
+    if SyncHelperButton then SyncHelperButton() end
 
     for fileID in pairs(mutedByUs) do
         if not fileLevel[fileID] then
@@ -404,10 +483,32 @@ local function BuildActionCues()
     end
 end
 
-local function SetFishing(value)
+local WEAPON_CLASS = Enum and Enum.ItemClass and Enum.ItemClass.Weapon or 2
+local FISHING_POLE = Enum and Enum.ItemWeaponSubclass and Enum.ItemWeaponSubclass.Fishingpole or 20
+
+local function HoldsFishingPole()
+    local ok, itemID = pcall(GetInventoryItemID, "player", INVSLOT_MAINHAND or 16)
+    if not ok or itemID == nil or (issecretvalue and issecretvalue(itemID)) then return false end
+    if not (C_Item and C_Item.GetItemInfoInstant) then return false end
+    local _, _, _, _, _, classID, subClassID = C_Item.GetItemInfoInstant(itemID)
+    return classID == WEAPON_CLASS and subClassID == FISHING_POLE
+end
+
+local function UpdateFishing()
+    local value = lineOut or holdingPole
     if fishing == value then return end
     fishing = value
     ApplyMutes()
+end
+
+local function SetFishing(value)
+    lineOut = value
+    UpdateFishing()
+end
+
+local function UpdateFishingPole()
+    holdingPole = HoldsFishingPole()
+    UpdateFishing()
 end
 
 -- A spellcast event for the player. Other units are ignored.
@@ -492,7 +593,7 @@ local function SoundTooltip(fileID, fileName)
     if playsQuieter[fileID] then
         return tooltip .. ".\n\n" .. L["Plays at your Volume setting when the interface plays it."]
     elseif WHILE_FISHING[fileID] then
-        return tooltip .. ".\n\n|cffff8040" .. L["Warning: the bobber splash is how you hear a bite. Only its own checkbox mutes it; Coverage and the category checkbox never do."] .. "|r\n\n" .. L["Silenced unless your own fishing line is out, so you still hear your bite. While you fish it plays at full volume, from other players too."] .. "\n\n|cffffd100" .. L["In testing."] .. "|r"
+        return tooltip .. ".\n\n|cffff8040" .. L["Warning: the bobber splash is how you hear a bite. Only its own checkbox mutes it; Coverage and the category checkbox never do."] .. "|r\n\n" .. L["Silenced unless you are fishing, so you still hear your bite. While you fish it plays at full volume, from other players too."] .. "\n\n|cffffd100" .. L["In testing."] .. "|r"
     elseif ownAction[fileID] then
         return tooltip .. ".\n\n" .. L["Plays at your Volume setting when you do this yourself. From other players it is silenced."] .. "\n\n|cffffd100" .. L["In testing:"] .. "|r " .. L["This may play late, twice or not at all."]
     elseif not fileName then
@@ -729,6 +830,74 @@ local function SetCategory(cat, value)
     RequestApply()
 end
 
+-- A fishing helper addon's bar (MastercraftFishBar) has a loud button that turns the game's
+-- volumes up and music and ambience down while fishing. It writes the same volume settings as
+-- the Fishing options, and each side then takes the other's write for the player's own change,
+-- so a volume can stay changed after fishing. While JustQuiet is on, the button turns
+-- JustQuiet's Fishing options on or off instead and the helper's own volume change stays off;
+-- with JustQuiet off it works as the helper made it.
+local HELPER_BAR = "MastercraftFishBar"
+local helperBar, helperClick, helperTip
+
+-- As the helper reads it: on unless its fishing module or the loud setting is turned off.
+local function HelperLoudOn()
+    local db = _G.MastercraftDB
+    local hs = type(db) == "table" and db.settings
+    return type(hs) == "table" and hs.fishing ~= false and hs.fishSound ~= false
+end
+
+local function ShowHelperButton()
+    local b = helperBar and helperBar.sound
+    if not b or not GetSettings().enabled then return end
+    local on = IsCategoryOn("fishing")
+    if b.icon then b.icon:SetDesaturated(not on) end
+    if b.label then b.label:SetText(on and L["Quiet"] or L["Sound"]) end
+end
+
+SyncHelperButton = function()
+    if not helperBar then return end
+    -- The helper's own click turns its loud mode off and puts back the volumes it changed.
+    if GetSettings().enabled and HelperLoudOn() and helperClick then pcall(helperClick, helperBar.sound) end
+    pcall(helperBar.Refresh, helperBar)
+end
+
+local function TakeOverHelperButton()
+    if helperBar then return true end
+    local bar = _G[HELPER_BAR]
+    local b = type(bar) == "table" and bar.sound
+    if type(b) ~= "table" or not b.GetScript or type(bar.Refresh) ~= "function" then return false end
+    helperBar, helperClick, helperTip = bar, b:GetScript("OnClick"), b.Tip
+    b:SetScript("OnClick", function(...)
+        if not GetSettings().enabled then
+            if helperClick then helperClick(...) end
+            return
+        end
+        SetCategory(categoryByKey.fishing, not IsCategoryOn("fishing"))
+        RefreshControls()
+    end)
+    b.Tip = function(self)
+        if not GetSettings().enabled then
+            if helperTip then helperTip(self) end
+            return
+        end
+        GameTooltip:AddLine(L["JustQuiet fishing: %s"]:format(OnOff(IsCategoryOn("fishing"))))
+        GameTooltip:AddLine(L["Turns JustQuiet's Fishing options on or off. While JustQuiet is on, this button no longer turns the game's volumes up."], 1, 1, 1, true)
+    end
+    hooksecurefunc(bar, "Refresh", ShowHelperButton)
+    SyncHelperButton()
+    return true
+end
+
+-- The helper builds its bar the first time it is shown, so look for it until it is there.
+local function WatchForHelperBar()
+    local loaded = C_AddOns and C_AddOns.IsAddOnLoaded
+    if not (loaded and loaded("Mastercraft")) then return end
+    local function Look()
+        if not TakeOverHelperButton() then C_Timer.After(1, Look) end
+    end
+    Look()
+end
+
 local function PlayButton(fileID, order)
     return {
         type = "execute", order = order, width = "half", name = L["Play"],
@@ -737,7 +906,7 @@ local function PlayButton(fileID, order)
     }
 end
 
--- The Fishing page also holds the options that apply while the player's own line is out.
+-- The Fishing page also holds the options that apply while the player fishes.
 -- A choice that matches the Fishing category is not stored, so the option follows it.
 local function SetFishingOption(key, value)
     if value == IsCategoryOn("fishing") then value = nil end
@@ -745,38 +914,98 @@ local function SetFishingOption(key, value)
     RequestApply()
 end
 
+-- The fishing sounds themselves sit below the options, folded away: muting them is rarely
+-- wanted, and the bobber splash, the one that tells of a bite, comes last.
+local fishingSoundsOpen = false
+local PLUS = "|TInterface\\Buttons\\UI-PlusButton-Up:16|t "
+local MINUS = "|TInterface\\Buttons\\UI-MinusButton-Up:16|t "
+
+local function FoldFishingSounds(args)
+    local folded = function() return not fishingSoundsOpen end
+    for key, arg in pairs(args) do
+        local fileID = tonumber(key:match("^[sp](%d+)$") or "")
+        if fileID or key:match("^g%d+$") then
+            arg.order = arg.order + 100
+            if fileID and WHILE_FISHING[fileID] then arg.order = arg.order + 50 end
+            arg.hidden = folded
+        end
+    end
+    -- The reset clears choices made in these rows only, so it sits with them.
+    args.reset.order = 300
+    args.reset.hidden = folded
+    args.fishingSounds = {
+        type = "execute", order = 100, width = "full",
+        name = function() return (fishingSoundsOpen and MINUS or PLUS) .. L["Fishing sounds: cast, reel-in and bobber splash"] end,
+        desc = L["Show or hide these sounds. They tell you what your line is doing, so only their own checkboxes mute them."],
+        func = function() fishingSoundsOpen = not fishingSoundsOpen end,
+    }
+end
+
 local function AddFishingArgs(args)
     local f = GetSettings().fishing
-    args.whole.desc = L["Turns on the three options below together. The fishing sounds themselves are muted only by their own checkboxes."]
-    args.lineHeader = { type = "header", order = 4, name = L["While your line is out"] }
+    FoldFishingSounds(args)
+    args.whole.desc = L["Turns on all the options below together. The fishing sounds themselves are muted only by their own checkboxes."]
+    args.lineHeader = { type = "header", order = 4, name = L["While you fish"] }
     args.lineIntro = {
         type = "description", order = 4.5, fontSize = "medium",
-        name = L["Cut the distractions so your own bite stands out. These apply only while your own fishing line is out and are undone when it comes in."] .. "\n",
+        name = L["Cut the distractions so your own bite stands out. These apply only while you fish, with a fishing pole in your hand or your line out, and are undone when you stop."] .. "\n",
     }
     args.splashes = {
         type = "toggle", order = 5, width = "full", name = L["Mute other splashing"],
-        desc = L["Silences characters and creatures wading through or dropping into water nearby, which can sound like a bite."],
+        desc = L["Silences splashes nearby that can sound like a bite: characters and creatures wading or dropping into water, splashing water and bobbing buoys."],
         disabled = IsDisabled,
         get = function() return FishingOption("splashes") end,
         set = function(_, value) SetFishingOption("splashes", value) end,
     }
+    args.waves = {
+        type = "toggle", order = 5.3, width = "full", name = L["Waves and waterfalls"],
+        desc = L["Silences waves breaking on the shore and waterfalls nearby."],
+        disabled = IsDisabled,
+        get = function() return FishingOption("waves") end,
+        set = function(_, value) SetFishingOption("waves", value) end,
+    }
+    args.creaks = {
+        type = "toggle", order = 5.6, width = "full", name = L["Dock and boat creaks"],
+        desc = L["Silences creaking ropes, docks and boats nearby."],
+        disabled = IsDisabled,
+        get = function() return FishingOption("creaks") end,
+        set = function(_, value) SetFishingOption("creaks", value) end,
+    }
+    args.shoreHeader = { type = "description", order = 5.8, fontSize = "medium", name = "\n" .. L["Shore creatures"] }
+    for i, key in ipairs(SHORE_KEYS) do
+        args[key] = {
+            type = "toggle", order = 5.8 + i / 100, name = SHORE_NAMES[key],
+            desc = L["Silences their footsteps and idle sounds nearby. Their combat sounds still play."],
+            disabled = IsDisabled,
+            get = function() return FishingOption(key) end,
+            set = function(_, value) SetFishingOption(key, value) end,
+        }
+    end
+    args.volumeHeader = { type = "header", order = 6, name = L["Game volumes"] }
     args.ambience = {
-        type = "toggle", order = 6, width = "full", name = L["Turn down water and other ambience"],
-        desc = L["Lowers the game's Ambience volume, which carries the sound of the water. Your own setting is put back when your line comes in."],
+        type = "toggle", order = 6.1, width = "full", name = L["Turn down water and other ambience"],
+        desc = L["Lowers the game's Ambience volume, which carries the sound of the water. Your own setting is put back when you stop fishing."],
         disabled = IsDisabled,
         get = function() return FishingOption("ambience") end,
         set = function(_, value) SetFishingOption("ambience", value) end,
     }
     args.music = {
-        type = "toggle", order = 7, width = "full", name = L["Turn down music"],
-        desc = L["Lowers the game's Music volume. Your own setting is put back when your line comes in."],
+        type = "toggle", order = 6.2, width = "full", name = L["Turn down music"],
+        desc = L["Lowers the game's Music volume. Your own setting is put back when you stop fishing."],
         disabled = IsDisabled,
         get = function() return FishingOption("music") end,
         set = function(_, value) SetFishingOption("music", value) end,
     }
+    args.background = {
+        type = "toggle", order = 6.4, width = "full", name = L["Sound in background"],
+        desc = L["Keeps the game's sound on while another window is in front, so you still hear your bite. Your own setting is put back when you stop fishing."],
+        disabled = IsDisabled,
+        get = function() return FishingOption("background") end,
+        set = function(_, value) SetFishingOption("background", value) end,
+    }
     args.level = {
-        type = "range", order = 8, width = "double", name = L["Ambience and music while fishing"],
-        desc = L["How loud ambience and music play while your line is out. 0% silences them. Never louder than your own setting."],
+        type = "range", order = 6.3, width = "double", name = L["Ambience and music while fishing"],
+        desc = L["How loud ambience and music play while you fish. 0% silences them. Never louder than your own setting."],
         disabled = function() return IsDisabled() or not (FishingOption("ambience") or FishingOption("music")) end,
         min = 0, max = 1, step = 0.05, isPercent = true,
         get = function() return f.level / 100 end,
@@ -1204,6 +1433,9 @@ local function BuildOptionsTable()
                 for k in pairs(s.categories) do s.categories[k] = nil end
                 for k in pairs(s.sounds) do s.sounds[k] = nil end
                 s.fishing.splashes, s.fishing.ambience, s.fishing.music, s.fishing.level = nil, nil, nil, 0
+                s.fishing.background = nil
+                for _, key in ipairs(SHORE_KEYS) do s.fishing[key] = nil end
+                for key in pairs(NOISE_FILES) do s.fishing[key] = nil end
                 RequestApply()
             end,
         },
@@ -1218,6 +1450,10 @@ local function BuildOptionsTable()
         if size[key] then
             name = name .. "  |cff808080" .. size[key] .. "|r"
             desc = desc .. "\n\n" .. L["%d sounds. Choose single sounds on the %s page."]:format(size[key], cat.label)
+        end
+        if key == "fishing" then
+            -- Fishing is a helper, not a kind of sound: a gap sets it apart from the categories.
+            args.fishingGap = { type = "description", order = 10 + i - 0.5, name = " " }
         end
         args["cat_" .. key] = {
             type = "toggle", order = 10 + i, width = "full",
@@ -1278,6 +1514,7 @@ frame:RegisterEvent("PLAYER_LOGIN")
 frame:RegisterEvent("LOOT_CLOSED")
 frame:RegisterEvent("PLAYER_LOGOUT")
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
+frame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 frame:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
 frame:RegisterEvent("UNIT_SPELLCAST_START")
 frame:RegisterEvent("UNIT_SPELLCAST_CHANNEL_START")
@@ -1309,11 +1546,17 @@ frame:SetScript("OnEvent", function(_, event, unit, _, spellID)
         end
         mutedByUs = s.muted
         BuildActionCues()
+        holdingPole = HoldsFishingPole()
+        fishing = holdingPole
         ApplyMutes()
         BuildOptionsPanel()
+        WatchForHelperBar()
     elseif event == "PLAYER_ENTERING_WORLD" then
         -- A loading screen ends any channel, and its stop event may never arrive: the line is in.
-        SetFishing(false)
+        lineOut = false
+        UpdateFishingPole()
+    elseif event == "PLAYER_EQUIPMENT_CHANGED" then
+        if unit == (INVSLOT_MAINHAND or 16) then UpdateFishingPole() end
     elseif event == "PLAYER_LOGOUT" then
         -- Leave the game's volumes as the player set them, not as fishing left them.
         fishing = false

@@ -2,6 +2,33 @@
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-13
+
+### Fishing
+
+- **Shore creatures.** New options on the Fishing page silence the footsteps and idle
+  sounds of crabs, frogs, turtles, fish and birds nearby while you fish. Their combat sounds
+  still play. All of Fishing turns them on with the others.
+- **Waves and waterfalls, dock and boat creaks.** Two more Fishing options silence these
+  while you fish. Most of this noise plays as sound effects, so turning ambience down
+  did not reach it.
+- **Mute other splashing** now also covers splashing water and bobbing buoys.
+- **Sound in background.** A new Fishing option keeps the game's sound on while another window
+  is in front, so you still hear your bite. Your own setting comes back when you stop fishing.
+- **Fishing lasts while you hold a fishing pole**, not only while your line is out, so the
+  options stay on between casts.
+- **Fishing helper loud button.** If your fishing helper addon's bar has a Loud button, it now
+  turns JustQuiet's Fishing options on and off while JustQuiet is on. The two used to change
+  the same volume settings, and a volume could stay changed after fishing.
+- **Fishing sounds folded away.** The cast, reel-in and bobber splash rows now sit at the bottom of
+  the Fishing page behind a button that shows them, with the bobber splash last.
+
+### Options
+
+- **Categories follow Coverage.** The category list now runs from the strongest triggers to the
+  widest, the order Coverage adds them. Fishing comes last, set apart from the sound categories.
+- **Fishing page grouped.** The options that silence sounds come first, then the game volumes.
+
 ## [1.6.0] - 2026-12-13
 
 ### Changed
