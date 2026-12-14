@@ -197,6 +197,54 @@ def main():
     if loose:
         fails.append(f"root options beside the tree: {loose}")
 
+    # Show Advanced Settings: account-wide, off by default. Off, only General shows, without
+    # Reset all; on, every page. Switching it only changes what is drawn.
+    luatype = lua.eval("type")
+
+    def hidden(node):
+        h = node.hidden
+        return h(None) if luatype(h) == "function" else bool(h)
+
+    def snapshot():
+        def walk(v):
+            if luatype(v) != "table":
+                return v
+            return sorted((repr(k), walk(x)) for k, x in v.items())
+        return repr(walk(s)), g.count(g.muted), repr(walk(g.muted))
+
+    def shown_pages():
+        return sorted(k for k, v in o.args.items() if not hidden(v))
+
+    def shown_general():
+        return sorted(k for k, v in opt(o, "general").args.items() if not hidden(v))
+
+    advanced = opt(o, "general", "showAdvanced")
+    eating = opt(o, "general", "cat_eating")
+    all_general = sorted(opt(o, "general").args.keys())
+    before, notified = snapshot(), g.notified
+    if advanced is None or advanced.get(None) is not False or s.showAdvanced is not None:
+        fails.append("Show Advanced Settings is missing or not off by default")
+    elif shown_pages() != ["general"] or "reset" in shown_general() \
+            or len(shown_general()) != len(all_general) - 1:
+        fails.append(f"simple mode shows {shown_pages()} / hides {set(all_general) - set(shown_general())}")
+    elif "Choose single sounds" in eating.desc(None):
+        fails.append("a category tooltip points at a page simple mode hides")
+    else:
+        advanced.set(None, True)
+        if s.showAdvanced is not True or not advanced.get(None) or g.notified == notified:
+            fails.append("Show Advanced Settings was not saved or the page not redrawn")
+        if shown_pages() != sorted(o.args.keys()) or shown_general() != all_general \
+                or "Choose single sounds" not in eating.desc(None):
+            fails.append(f"advanced mode hides pages or options: {shown_pages()} / {shown_general()}")
+        opt(o, "general", "reset").func(None)
+        if s.showAdvanced is not True:
+            fails.append("Reset all turned Show Advanced Settings off")
+        advanced.set(None, False)
+        if s.showAdvanced is not None or shown_pages() != ["general"]:
+            fails.append("turning Show Advanced Settings off did not hide the pages again")
+        if snapshot() != before:
+            fails.append("Show Advanced Settings changed a saved setting or a mute")
+
     # rows read as what is heard, mark the sounds that can play quieter, and sit under group
     # headers; everything but Enable, Play and Reset all greys out while JustQuiet is off
     paper = opt(o, "sounds_paper")

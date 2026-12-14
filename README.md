@@ -35,6 +35,9 @@ The **Coverage** choice sets how much of the list is used.
 Type `/jquiet` or open Options > AddOns > JustQuiet.
 
 - **Enable JustQuiet** turns the addon on or off.
+- **Show Advanced Settings** (off by default, for your whole account) shows the category
+  pages, Your sounds and Reset all. With it off, the options show only Enable, Volume,
+  Coverage and the category checkboxes. Hidden options keep working as you set them.
 - **Volume** sets how loud the chosen sounds play, starting at 25%.
 - **Coverage** picks one of the three levels above.
 - **Category checkboxes** add or remove a whole group on top of Coverage.
