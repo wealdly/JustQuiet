@@ -518,6 +518,7 @@ ns.SOUNDS = {
     { 638178, "hiss", "Brew fizz", 5, "fx_brewbubblefizz_state_04" },
     { 638180, "hiss", "Brew fizz", 5, "fx_brewbubblefizz_state_05" },
     { 638182, "hiss", "Brew fizz", 5, "fx_brewbubblefizz_state_06" },
+    { 568535, "eating", "Cannibalize", 5, "cannilbalizeloop" },
     { 569806, "tradeskill", "Cooking", 5, "cookingpreparea" },
     { 569795, "tradeskill", "Cooking", 5, "cookingprepareb" },
     { 569817, "tradeskill", "Cooking", 5, "cookingpreparec" },

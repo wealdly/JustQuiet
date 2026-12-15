@@ -167,6 +167,7 @@ L["Cooking, tailoring, leatherworking, herbalism and sharpening stones. Mining, 
 L["Only its own checkbox mutes it; Coverage and the category checkbox never do."] = "이 소리는 자체 확인란으로만 음소거되며, 적용 범위나 범주 확인란으로는 음소거되지 않습니다."
 
 -- Sound names, shown on the category pages. The addon adds a number to names that repeat.
+L["Cannibalize"] = "시체 먹기"
 L["Cooking"] = "요리"
 L["Cooking: finished"] = "요리: 완료"
 L["Tailoring"] = "재봉술"

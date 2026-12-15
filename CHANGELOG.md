@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-15
+
+### Sounds
+
+- **Cannibalize.** The Undead racial's eating sound joins Eating and chewing, so it is silenced by
+  default.
+
 ## [1.8.0] - 2026-12-14
 
 ### Settings

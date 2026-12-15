@@ -167,6 +167,7 @@ L["Cooking, tailoring, leatherworking, herbalism and sharpening stones. Mining, 
 L["Only its own checkbox mutes it; Coverage and the category checkbox never do."] = "Solo su propia casilla lo silencia; Cobertura y la casilla de la categoría nunca lo hacen."
 
 -- Sound names, shown on the category pages. The addon adds a number to names that repeat.
+L["Cannibalize"] = "Canibalizar"
 L["Cooking"] = "Cocina"
 L["Cooking: finished"] = "Cocina: terminado"
 L["Tailoring"] = "Sastrería"
