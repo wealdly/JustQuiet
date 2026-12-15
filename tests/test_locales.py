@@ -95,7 +95,8 @@ def main():
         name = os.path.basename(path)
         locale = name[:-4]
         raw = open(path, "rb").read()
-        text = raw.decode("utf-8")
+        # A Windows checkout (core.autocrlf) has CRLF line ends; the patterns below expect LF.
+        text = raw.decode("utf-8").replace("\r\n", "\n")
         if raw.startswith(b"\xef\xbb\xbf"):
             fails.append(f"{name}: starts with a byte order mark")
         if "Locales/" + name not in toc:

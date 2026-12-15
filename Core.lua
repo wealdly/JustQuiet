@@ -1383,23 +1383,6 @@ local function BuildCustomGroup(order)
     return group
 end
 
--- With Show Advanced Settings off (account-wide, off by default) only the General page shows,
--- without Reset all: Enable, Volume, Coverage and the categories decide what is quieted. The
--- per-sound pages and Your sounds are fine tuning. Hiding never changes a setting.
-local function ShowingAdvanced()
-    local s = GetSettings()
-    return s ~= nil and s.showAdvanced == true
-end
-
-local function HideUnlessAdvanced(node)
-    local own = node.hidden
-    node.hidden = function(info)
-        if not ShowingAdvanced() then return true end
-        if type(own) == "function" then return own(info) end
-        return own
-    end
-end
-
 local function BuildOptionsTable()
     local s = GetSettings()
     local args = {
@@ -1412,15 +1395,6 @@ local function BuildOptionsTable()
             desc = L["Turn off to hear every sound normally again."],
             get = function() return s.enabled end,
             set = function(_, value) s.enabled = value; RequestApply() end,
-        },
-        showAdvanced = {
-            type = "toggle", order = 2.5, width = "full", name = L["Show Advanced Settings"],
-            desc = L["Show every setting, including fine tuning. Settings you have changed keep working either way. Applies to your whole account."],
-            get = ShowingAdvanced,
-            set = function(_, value)
-                s.showAdvanced = value or nil
-                RefreshControls()
-            end,
         },
         volume = {
             type = "range", order = 3, width = "double", name = L["Volume"],
@@ -1475,12 +1449,7 @@ local function BuildOptionsTable()
         local name, desc = cat.label, cat.tooltip
         if size[key] then
             name = name .. "  |cff808080" .. size[key] .. "|r"
-            -- The sentence points at a page that only shows with Show Advanced Settings on.
-            local plain, more = desc, desc .. "\n\n" .. L["%d sounds. Choose single sounds on the %s page."]:format(size[key], cat.label)
-            desc = function()
-                if ShowingAdvanced() then return more end
-                return plain
-            end
+            desc = desc .. "\n\n" .. L["%d sounds. Choose single sounds on the %s page."]:format(size[key], cat.label)
         end
         if key == "fishing" then
             -- Fishing is a helper, not a kind of sound: a gap sets it apart from the categories.
@@ -1503,10 +1472,6 @@ local function BuildOptionsTable()
     }
     for i, cat in ipairs(ns.CATEGORIES) do
         root["sounds_" .. cat.key] = BuildCategoryGroup(cat, 200 + i)
-    end
-    HideUnlessAdvanced(args.reset)
-    for key, page in pairs(root) do
-        if key ~= "general" then HideUnlessAdvanced(page) end
     end
     return { type = "group", name = OPTIONS_NAME, childGroups = "tree", args = root }
 end
@@ -1559,6 +1524,7 @@ frame:SetScript("OnEvent", function(_, event, unit, _, spellID)
         if type(JustQuietSettings) ~= "table" then JustQuietSettings = {} end
         local s = JustQuietSettings
         if s.enabled == nil then s.enabled = true end
+        s.showAdvanced = nil -- Show Advanced Settings (1.8.0, first published in 1.8.1) is gone
         if type(s.volume) ~= "number" then s.volume = DEFAULT_VOLUME end
         if type(s.coverage) ~= "number" then
             s.coverage = DEFAULT_COVERAGE
