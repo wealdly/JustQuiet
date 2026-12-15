@@ -1,8 +1,9 @@
 ## Interface: 16001
-## Title: JustQuiet: sound names (WoW Forever)
+## Title: JustQuiet: sound names (WoW Forever) |cff00ff00@project-version@|r
 ## Notes: Sound names for JustQuiet's search. Loads only when you search or add on the Your sounds page.
 ## Author: wealdly
 ## Version: @project-version@
+## IconTexture: Interface\ICONS\INV_Scroll_03
 ## License: GPL-3.0-or-later
 ## Dependencies: JustQuiet
 ## LoadOnDemand: 1

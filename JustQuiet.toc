@@ -1,5 +1,5 @@
 ## Interface: 120107, 16001
-## Title: JustQuiet
+## Title: JustQuiet |cff00ff00v1.8.1|r
 ## Notes: Turns down eating, mouth, breathing and other sounds that commonly trigger misophonia
 ## Notes-deDE: Stellt Ess-, Mund-, Atem- und andere Geräusche leiser, die häufig Misophonie auslösen
 ## Notes-esES: Baja el volumen de sonidos de comer, de boca, de respiración y otros que suelen desencadenar la misofonía
