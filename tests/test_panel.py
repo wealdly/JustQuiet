@@ -352,9 +352,9 @@ def main():
     if not cast.hidden() or cast.order <= fishing3.args.fishingSounds.order or bobber_row.order <= cast.order:
         fails.append("the fishing sounds are not folded below the options with the splash last")
     a3 = fishing3.args
-    if not (a3.splashes.order < a3.crabs.order < a3.volumeHeader.order < a3.ambience.order < a3.music.order
-            < a3.level.order < a3.background.order) or not a3.reset.hidden():
-        fails.append("the Fishing page is not grouped as silence, then game volumes, with the reset folded")
+    if not (a3.lineIntro.order < a3.background.order < a3.splashes.order < a3.crabs.order < a3.volumeHeader.order
+            < a3.ambience.order < a3.music.order < a3.level.order) or not a3.reset.hidden():
+        fails.append("the Fishing page is not background sound, silence, then game volumes, with the reset folded")
     tree = g3.options.args
     if not (tree.sounds_eating.order < tree.sounds_tradeskill.order < tree.sounds_paper.order
             < tree.sounds_hands.order < tree.sounds_fishing.order < tree.custom.order):

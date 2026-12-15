@@ -61,13 +61,13 @@ To get a silenced sound back, untick it or its category. Setting Volume to 100% 
 
 The **Fishing** page has options that apply only while you fish (a fishing pole in your hand or your line out), so your bite stands out. Coverage never turns them on; the Fishing checkbox turns them all on, or pick them one by one.
 
+- **Background sound while fishing** keeps the game's sound on while another window is in front, so you still hear your bite.
 - **Shore creatures** (crabs, frogs, turtles, fish, birds) silences their footsteps and idle sounds nearby. Their combat sounds still play.
 - **Mute other splashing** silences splashes that can sound like a bite: characters and creatures wading or dropping into water, splashing water and bobbing buoys.
 - **Waves and waterfalls** silences waves on the shore and waterfalls nearby.
 - **Dock and boat creaks** silences creaking ropes, docks and boats nearby.
 - **Turn down water and other ambience** lowers the game's Ambience volume, which carries the sound of the water.
 - **Turn down music** lowers the game's Music volume.
-- **Sound in background** keeps the game's sound on while another window is in front, so you still hear your bite.
 
 If a fishing helper addon's bar has a **Loud** button, it turns these options on and off while JustQuiet is on, so the two never change the same volumes.
 

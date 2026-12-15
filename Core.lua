@@ -997,7 +997,7 @@ local function AddFishingArgs(args)
         set = function(_, value) SetFishingOption("music", value) end,
     }
     args.background = {
-        type = "toggle", order = 6.4, width = "full", name = L["Sound in background"],
+        type = "toggle", order = 4.6, width = "full", name = L["Background sound while fishing"],
         desc = L["Keeps the game's sound on while another window is in front, so you still hear your bite. Your own setting is put back when you stop fishing."],
         disabled = IsDisabled,
         get = function() return FishingOption("background") end,
