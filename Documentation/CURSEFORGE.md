@@ -18,7 +18,7 @@ Audio & Video (secondary: Miscellaneous)
 
 **JustQuiet** turns down game sounds that commonly bother players with misophonia. It starts with eating, drinking and other mouth sounds, and can also cover paper, rustling, dripping water and hissing.
 
-The list holds about 510 sounds (about 260 on WoW Forever), so there are no sound IDs to look up. Install it and it starts working right away.
+The list holds about 550 sounds (about 300 on WoW Forever), so there are no sound IDs to look up. Install it and it starts working right away.
 
 ### Why JustQuiet
 
@@ -59,14 +59,14 @@ To get a silenced sound back, untick it or its category. Setting Volume to 100% 
 
 ### Fishing
 
-The **Fishing** page has options that apply only while you fish (a fishing pole in your hand or your line out), so your bite stands out. Coverage never turns them on; the Fishing checkbox turns them all on, or pick them one by one.
+The **Fishing** page has options that apply only while you fish (a fishing pole in your hand or your line out), so your bite stands out. Coverage never turns them on; the Fishing checkbox turns them on together, or pick them one by one. An option you changed yourself keeps your choice.
 
 - **Background sound while fishing** keeps the game's sound on while another window is in front, so you still hear your bite. While your line is out, music, ambience, dialog, emotes, pet sounds and error speech are silent, also with the game in front, because an addon cannot tell which window is in front. Effects such as nearby spells and footsteps still play.
 - **Shore creatures** (crabs, frogs, turtles, fish, birds) silences their footsteps and idle sounds nearby. Their combat sounds still play.
-- **Mute other splashing** silences splashes that can sound like a bite: characters and creatures wading or dropping into water, splashing water and bobbing buoys.
+- **Other splashing** silences splashes that can sound like a bite: characters and creatures wading or dropping into water, splashing water and bobbing buoys.
 - **Waves and waterfalls** silences waves on the shore and waterfalls nearby.
 - **Dock and boat creaks** silences creaking ropes, docks and boats nearby.
-- **Turn down water and other ambience** lowers the game's Ambience volume, which carries the sound of the water.
+- **Turn down ambience** lowers the game's Ambience volume, which carries the sound of the water.
 - **Turn down music** lowers the game's Music volume.
 
 If a fishing helper addon's bar has a **Loud** button, it turns these options on and off while JustQuiet is on, so the two never change the same volumes.

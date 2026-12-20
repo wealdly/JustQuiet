@@ -288,7 +288,7 @@ end
 -- Recompute levels from settings and bring the client's mutes in line with them.
 local function ApplyMutes()
     local s = GetSettings()
-    if not s then return end
+    if not (s and mutedByUs) then return end -- before login has set up the settings; it applies them itself
     ApplyFishingVolumes(s)
     for k in pairs(fileLevel) do fileLevel[k] = nil end
     for k in pairs(kitLevel) do kitLevel[k] = nil end
@@ -595,26 +595,24 @@ end
 local function SoundTooltip(fileID, fileName)
     local tooltip = L["Sound file %d"]:format(fileID)
     if fileName then tooltip = tooltip .. " (" .. fileName .. ")" end
-    if OWN_CHECKBOX[fileID] and not WARNED[fileID] then
-        return tooltip .. ".\n\n" .. L["Only its own checkbox mutes it; Coverage and the category checkbox never do."] .. " " .. L["Silenced whenever Volume is below 100%."]
-    end
-    if WARNED[fileID] and not WHILE_FISHING[fileID] then
-        tooltip = tooltip .. ".\n\n|cffff8040" .. L["Warning: this fishing sound tells you what your line is doing. Only its own checkbox mutes it; Coverage and the category checkbox never do."] .. "|r"
-        if playsQuieter[fileID] then
-            return tooltip .. "\n\n" .. L["Plays at your Volume setting when the interface plays it."]
-        end
-        return tooltip .. "\n\n" .. L["Plays at your Volume setting when you do this yourself. From other players it is silenced."]
+    tooltip = tooltip .. ".\n\n"
+    if WHILE_FISHING[fileID] then
+        tooltip = tooltip .. "|cffff8040" .. L["Warning: the bobber splash is how you hear a bite."] .. "|r\n\n" .. L["Silent unless you are fishing."]
+    elseif WARNED[fileID] then
+        tooltip = tooltip .. "|cffff8040" .. L["Warning: this sound tells you what your line is doing."] .. "|r\n\n"
     end
     if playsQuieter[fileID] then
-        return tooltip .. ".\n\n" .. L["Plays at your Volume setting when the interface plays it."]
-    elseif WHILE_FISHING[fileID] then
-        return tooltip .. ".\n\n|cffff8040" .. L["Warning: the bobber splash is how you hear a bite. Only its own checkbox mutes it; Coverage and the category checkbox never do."] .. "|r\n\n" .. L["Silenced unless you are fishing, so you still hear your bite. While you fish it plays at full volume, from other players too."] .. "\n\n|cffffd100" .. L["In testing."] .. "|r"
+        tooltip = tooltip .. L["Plays at your Volume setting."]
     elseif ownAction[fileID] then
-        return tooltip .. ".\n\n" .. L["Plays at your Volume setting when you do this yourself. From other players it is silenced."] .. "\n\n|cffffd100" .. L["In testing:"] .. "|r " .. L["This may play late, twice or not at all."]
-    elseif not fileName then
-        return tooltip .. ".\n\n" .. L["Silenced whenever Volume is below 100%."]
+        tooltip = tooltip .. L["Your own plays at your Volume setting. Other players' are silent."]
+        if not WARNED[fileID] then
+            tooltip = tooltip .. "\n\n|cffffd100" .. L["In testing:"] .. "|r " .. L["This may play late, twice or not at all."]
+        end
+    elseif not WHILE_FISHING[fileID] then
+        tooltip = tooltip .. L["Silent below 100% Volume."]
     end
-    return tooltip .. ".\n\n" .. L["Silenced whenever Volume is below 100%."] .. " " .. L["The game plays this sound directly, so an addon cannot make it quieter."]
+    if OWN_CHECKBOX[fileID] then tooltip = tooltip .. " " .. L["Only this checkbox mutes it."] end
+    return tooltip
 end
 
 local function IsDisabled()
@@ -951,7 +949,7 @@ local function FoldFishingSounds(args)
     args.fishingSounds = {
         type = "execute", order = 100, width = "full",
         name = function() return (fishingSoundsOpen and MINUS or PLUS) .. L["Fishing sounds: cast, reel-in and bobber splash"] end,
-        desc = L["Show or hide these sounds. They tell you what your line is doing, so only their own checkboxes mute them."],
+        desc = L["Show or hide the sounds that tell you what your line is doing."],
         func = function() fishingSoundsOpen = not fishingSoundsOpen end,
     }
 end
@@ -959,29 +957,32 @@ end
 local function AddFishingArgs(args)
     local f = GetSettings().fishing
     FoldFishingSounds(args)
-    args.whole.desc = L["Turns on all the options below together. The fishing sounds themselves are muted only by their own checkboxes."]
-    args.lineHeader = { type = "header", order = 4, name = L["While you fish"] }
-    args.lineIntro = {
-        type = "description", order = 4.5, fontSize = "medium",
-        name = L["Cut the distractions so your own bite stands out. These apply only while you fish, with a fishing pole in your hand or your line out, and are undone when you stop."] .. "\n",
+    args.whole.desc = L["Turn the options below on or off. Options you changed yourself keep your choice."]
+    args.intro.name = L["Help your bite stand out. These apply only while you hold a fishing pole or your line is out, and your own settings come back afterwards."] .. "\n"
+    args.background = {
+        type = "toggle", order = 4, width = "full", name = L["Background sound while fishing"],
+        desc = L["Keep the game's sound on when another window is in front. While your line is out, only sound effects play, even with the game in front."],
+        disabled = IsDisabled,
+        get = function() return FishingOption("background") end,
+        set = function(_, value) SetFishingOption("background", value) end,
     }
+    args.muteHeader = { type = "header", order = 5, name = L["Mute nearby sounds"] }
     args.splashes = {
-        type = "toggle", order = 5, width = "full", name = L["Mute other splashing"],
-        desc = L["Silences splashes nearby that can sound like a bite: characters and creatures wading or dropping into water, splashing water and bobbing buoys."],
+        type = "toggle", order = 5.1, width = "full", name = L["Other splashing"],
+        desc = L["Silence splashes that sound like a bite, such as wading creatures and bobbing buoys."],
         disabled = IsDisabled,
         get = function() return FishingOption("splashes") end,
         set = function(_, value) SetFishingOption("splashes", value) end,
     }
     args.waves = {
         type = "toggle", order = 5.3, width = "full", name = L["Waves and waterfalls"],
-        desc = L["Silences waves breaking on the shore and waterfalls nearby."],
         disabled = IsDisabled,
         get = function() return FishingOption("waves") end,
         set = function(_, value) SetFishingOption("waves", value) end,
     }
     args.creaks = {
         type = "toggle", order = 5.6, width = "full", name = L["Dock and boat creaks"],
-        desc = L["Silences creaking ropes, docks and boats nearby."],
+        desc = L["Silence creaking ropes, docks and boats."],
         disabled = IsDisabled,
         get = function() return FishingOption("creaks") end,
         set = function(_, value) SetFishingOption("creaks", value) end,
@@ -990,7 +991,7 @@ local function AddFishingArgs(args)
     for i, key in ipairs(SHORE_KEYS) do
         args[key] = {
             type = "toggle", order = 5.8 + i / 100, name = SHORE_NAMES[key],
-            desc = L["Silences their footsteps and idle sounds nearby. Their combat sounds still play."],
+            desc = L["Silence their footsteps and idle sounds. Combat sounds still play."],
             disabled = IsDisabled,
             get = function() return FishingOption(key) end,
             set = function(_, value) SetFishingOption(key, value) end,
@@ -998,29 +999,22 @@ local function AddFishingArgs(args)
     end
     args.volumeHeader = { type = "header", order = 6, name = L["Game volumes"] }
     args.ambience = {
-        type = "toggle", order = 6.1, width = "full", name = L["Turn down water and other ambience"],
-        desc = L["Lowers the game's Ambience volume, which carries the sound of the water. Your own setting is put back when you stop fishing."],
+        type = "toggle", order = 6.1, width = "full", name = L["Turn down ambience"],
+        desc = L["Lower the game's Ambience volume, which includes the sound of water."],
         disabled = IsDisabled,
         get = function() return FishingOption("ambience") end,
         set = function(_, value) SetFishingOption("ambience", value) end,
     }
     args.music = {
         type = "toggle", order = 6.2, width = "full", name = L["Turn down music"],
-        desc = L["Lowers the game's Music volume. Your own setting is put back when you stop fishing."],
+        desc = L["Lower the game's Music volume."],
         disabled = IsDisabled,
         get = function() return FishingOption("music") end,
         set = function(_, value) SetFishingOption("music", value) end,
     }
-    args.background = {
-        type = "toggle", order = 4.6, width = "full", name = L["Background sound while fishing"],
-        desc = L["Keeps the game's sound on while another window is in front, so you still hear your bite. While your line is out, music, ambience, dialog, emotes, pet sounds and error speech are silent, also with the game in front. Your own settings are put back afterwards."],
-        disabled = IsDisabled,
-        get = function() return FishingOption("background") end,
-        set = function(_, value) SetFishingOption("background", value) end,
-    }
     args.level = {
-        type = "range", order = 6.3, width = "double", name = L["Ambience and music while fishing"],
-        desc = L["How loud ambience and music play while you fish. 0% silences them. Never louder than your own setting."],
+        type = "range", order = 6.3, width = "double", name = L["Volume while fishing"],
+        desc = L["How loud ambience and music play. Never louder than your own setting."],
         disabled = function() return IsDisabled() or not (FishingOption("ambience") or FishingOption("music")) end,
         min = 0, max = 1, step = 0.05, isPercent = true,
         get = function() return f.level / 100 end,
@@ -1039,14 +1033,14 @@ local function BuildCategoryGroup(cat, order)
         },
         whole = {
             type = "toggle", order = 2, width = "double", name = L["All of %s"]:format(cat.label),
-            desc = L["Turns the whole category on or off, the same as its checkbox on the General page. Sounds you ticked or unticked yourself keep your choice."],
+            desc = L["The same as the checkbox on the General page. Sounds you ticked or unticked yourself keep your choice."],
             disabled = IsDisabled,
             get = function() return IsCategoryOn(cat.key) end,
             set = function(_, value) SetCategory(cat, value) end,
         },
         reset = {
             type = "execute", order = 3, name = L["Reset this list"],
-            desc = L["Clears your per-sound choices in this list, so every sound follows the category again."],
+            desc = L["Clear your choices in this list and go back to the defaults."],
             disabled = function()
                 if IsDisabled() then return true end
                 for _, entry in ipairs(ns.SOUNDS) do
@@ -1356,11 +1350,11 @@ local function BuildCustomGroup(order)
         off = OffNote(),
         intro = {
             type = "description", order = 1, fontSize = "medium",
-            name = L["Quiet a sound that is not on JustQuiet's list. Find it below, play it to check, then add it."] .. "\n",
+            name = L["Quiet any other sound: find it, play it to check, then add it."] .. "\n",
         },
         find = {
             type = "input", order = 2, width = "double", name = L["Find a sound"],
-            desc = L["Type part of a sound's name, such as tiger stand, or one or more file IDs. The list follows as you type. Nothing is added until you press Add."],
+            desc = L["Type part of a name, such as tiger stand, or one or more file IDs."],
             dialogControl = findControl,
             disabled = IsDisabled,
             get = function() return findText end,
@@ -1373,7 +1367,6 @@ local function BuildCustomGroup(order)
         },
         addPicked = {
             type = "execute", order = 100, name = L["Add ticked sounds"],
-            desc = L["Adds every ticked sound above to your sounds."],
             disabled = IsDisabled,
             hidden = function() return #results == 0 end,
             func = function() AddPicked(args) end,
@@ -1413,7 +1406,7 @@ local function BuildOptionsTable()
         },
         volume = {
             type = "range", order = 3, width = "double", name = L["Volume"],
-            desc = L["How loud the chosen sounds play. 0% silences them."] .. "\n\n" .. L["Only sounds the interface plays and a few of your own actions, marked %s on the category pages, can play quieter. All others are silenced below 100%%."]:format(QUIETER_WORD),
+            desc = L["How loud the chosen sounds play. 0% silences them."] .. "\n\n" .. L["Sounds marked %s play at your Volume setting. The rest are silent below 100%%."]:format(QUIETER_WORD),
             disabled = IsDisabled,
             min = 0, max = 1, step = 0.05, isPercent = true,
             get = function() return s.volume / 100 end,
@@ -1430,7 +1423,7 @@ local function BuildOptionsTable()
         },
         coverage = {
             type = "select", style = "radio", order = 4, width = "full", name = L["Coverage"],
-            desc = L["Which sounds JustQuiet covers. The checkboxes below can add or remove a category on top of this."],
+            desc = L["Which categories are on. The checkboxes below can add or remove any of them."],
             values = COVERAGE_NAMES, sorting = { 1, 2, 3 },
             disabled = IsDisabled,
             get = function() return s.coverage end,
@@ -1439,7 +1432,7 @@ local function BuildOptionsTable()
         categoriesHeader = { type = "header", order = 10, name = L["Categories"] },
         reset = {
             type = "execute", order = 100, name = L["Reset all"],
-            desc = L["Restores Enable, Volume and Coverage, and clears every category, per-sound and fishing choice. Your own sounds stay."],
+            desc = L["Restore the default settings and clear every choice you made. Your own sounds stay."],
             confirm = true, confirmText = L["Reset JustQuiet to its defaults? Your own sounds stay."],
             func = function()
                 s.enabled = true

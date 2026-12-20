@@ -352,7 +352,7 @@ def main():
     if not cast.hidden() or cast.order <= fishing3.args.fishingSounds.order or bobber_row.order <= cast.order:
         fails.append("the fishing sounds are not folded below the options with the splash last")
     a3 = fishing3.args
-    if not (a3.lineIntro.order < a3.background.order < a3.splashes.order < a3.crabs.order < a3.volumeHeader.order
+    if not (a3.whole.order < a3.background.order < a3.muteHeader.order < a3.splashes.order < a3.crabs.order < a3.volumeHeader.order
             < a3.ambience.order < a3.music.order < a3.level.order) or not a3.reset.hidden():
         fails.append("the Fishing page is not background sound, silence, then game volumes, with the reset folded")
     tree = g3.options.args
@@ -391,7 +391,7 @@ def main():
     if not all(g3.muted[f] for f in splash):
         fails.append("channeling another spell left the bobber splash playing")
     bobber = opt(g3.options, "sounds_fishing", "s568970")
-    if "(quieter)" in bobber.name or "unless you are fishing" not in bobber.desc:
+    if "(quieter)" in bobber.name or "Silent unless you are fishing" not in bobber.desc:
         fails.append(f"the bobber splash row does not explain when it plays: {bobber.desc}")
     if "(warning)" not in bobber.name or "how you hear a bite" not in bobber.desc:
         fails.append("the bobber splash row carries no warning")
@@ -401,7 +401,7 @@ def main():
     if not g3.muted[569806] or g3.muted[569801] or opt(trade, "s569801").get():
         fails.append("the Tradeskills category did not mute cooking alone")
     mining = opt(trade, "s569801")
-    if "(warning)" in mining.name or "Only its own checkbox mutes it" not in mining.desc:
+    if "(warning)" in mining.name or "Only this checkbox mutes it" not in mining.desc:
         fails.append(f"the mining row is labelled wrong: {mining.name} / {mining.desc}")
     mining.set(None, True)
     if not g3.muted[569801]:
@@ -445,7 +445,7 @@ def main():
         fails.append(f"a secret unit or spell raised an error: {e}")
     lua3.execute("issecretvalue = nil")
     eating = opt(g3.options, "sounds_eating", "s567525")
-    if "(quieter)" not in eating.name or "yourself" not in eating.desc:
+    if "(quieter)" not in eating.name or "Your own plays" not in eating.desc:
         fails.append(f"the eating row is not marked as quieter for your own action: {eating.name}")
     eating.set(None, False)
     if cue(g3, "UNIT_SPELLCAST_SUCCEEDED", "player", 433):
@@ -801,6 +801,20 @@ end
     g12 = lua12.globals()
     if float(g12.cvars.Sound_DialogVolume) != 0.8 or float(g12.cvars.Sound_EnableEmoteSounds) != 1:
         fails.append("channels left silent by a closed game were not put back at login")
+
+    # Gear can be reported before login is done, when nothing is set up yet.
+    try:
+        lua13, _ = load("""
+GetInventoryItemID = function() return 6256 end
+C_Item = { GetItemInfoInstant = function(id) return id, "", "", "", 1, 2, 20 end }
+JustQuietSettings = { enabled = true, volume = 25, coverage = 2, categories = { fishing = true }, sounds = {}, custom = {},
+    labels = {}, names = {}, muted = {}, fishing = { level = 0, saved = {} } }
+fireSpell("PLAYER_EQUIPMENT_CHANGED", 16)
+""", project=18)
+        if not lua13.globals().muted[540252]:
+            fails.append("a pole reported before login did not count as fishing after it")
+    except lua51.LuaError as err:
+        fails.append(f"gear reported before login raised an error: {err}")
 
     # A fishing helper's loud button turns JustQuiet's Fishing options on and off instead, and
     # its own volume change is turned off through its own click; with JustQuiet off it is left alone.

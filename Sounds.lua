@@ -192,6 +192,8 @@ ns.SOUNDS = {
     { 8062275, "mouth", "Skyborne Elf male: kiss", 2, "vo_skyborne_elf_male_kiss_8062275" },
     { 8062305, "breath", "Skyborne Elf male: sigh", 2, "vo_skyborne_elf_male_sigh_8062305" },
     { 8062308, "breath", "Skyborne Elf male: sigh", 2, "vo_skyborne_elf_male_sigh_8062308" },
+    { 8062342, "breath", "Skyborne Elf male: yawn", 2, "vo_skyborne_elf_male_bored_8062342" },
+    { 8062344, "breath", "Skyborne Elf male: yawn", 2, "vo_skyborne_elf_male_bored_8062344" },
     { 542803, "mouth", "Tauren female: kiss", 2, "taurenfemalekiss01" },
     { 542813, "breath", "Tauren female: sigh", 2, "taurenfemalesigh01" },
     { 542811, "breath", "Tauren female: yawn", 2, "taurenfemaleyawn01" },

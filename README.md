@@ -4,7 +4,7 @@ A World of Warcraft addon that turns down game sounds that commonly bother peopl
 misophonia. It starts with eating, drinking and other mouth sounds, and can also cover paper,
 rustling, dripping water and hissing.
 
-The list holds about 510 sounds (about 260 on WoW Forever). Install it and it starts working
+The list holds about 550 sounds (about 300 on WoW Forever). Install it and it starts working
 right away, and you can still choose single sounds.
 
 Works on Retail and WoW Forever.
@@ -68,7 +68,7 @@ back.
 
 The **Fishing** page has options that apply only while you fish (a fishing pole in your hand
 or your line out), so your bite stands out. Coverage never turns them on; the Fishing checkbox
-turns them all on, or pick them one by one.
+turns them on together, or pick them one by one. An option you changed yourself keeps your choice.
 
 - **Background sound while fishing** keeps the game's sound on while another window is in front, so
   you still hear your bite. While your line is out, music, ambience, dialog, emotes, pet sounds
@@ -76,11 +76,11 @@ turns them all on, or pick them one by one.
   window is in front. Effects such as nearby spells and footsteps still play.
 - **Shore creatures** (crabs, frogs, turtles, fish, birds) silences their footsteps and idle sounds nearby.
   Their combat sounds still play.
-- **Mute other splashing** silences splashes that can sound like a bite: characters and
+- **Other splashing** silences splashes that can sound like a bite: characters and
   creatures wading or dropping into water, splashing water and bobbing buoys.
 - **Waves and waterfalls** silences waves on the shore and waterfalls nearby.
 - **Dock and boat creaks** silences creaking ropes, docks and boats nearby.
-- **Turn down water and other ambience** lowers the game's Ambience volume, which carries the
+- **Turn down ambience** lowers the game's Ambience volume, which carries the
   sound of the water.
 - **Turn down music** lowers the game's Music volume.
 

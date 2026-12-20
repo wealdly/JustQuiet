@@ -274,6 +274,8 @@ file_id,category,clients,path,note
 8036527,breath,forever,sound/character/skyborne_elf_female/vo_skyborne_elf_female_yawn_8036527.ogg,
 8062305,breath,forever,sound/character/skyborne_elf_male/vo_skyborne_elf_male_sigh_8062305.ogg,
 8062308,breath,forever,sound/character/skyborne_elf_male/vo_skyborne_elf_male_sigh_8062308.ogg,
+8062342,breath,forever,sound/character/skyborne_elf_male/vo_skyborne_elf_male_bored_8062342.ogg,Skyborne Elf male: yawn
+8062344,breath,forever,sound/character/skyborne_elf_male/vo_skyborne_elf_male_bored_8062344.ogg,Skyborne Elf male: yawn
 542813,breath,retail+forever,sound/character/tauren/female/taurenfemalesigh01.ogg,
 542811,breath,retail+forever,sound/character/tauren/female/taurenfemaleyawn01.ogg,
 542900,breath,retail+forever,sound/character/tauren/taurenmale/taurenmalesigh01.ogg,

@@ -11,13 +11,13 @@ ns.CATEGORIES = {
     {
         key = "eating",
         label = "Eating and chewing",
-        tooltip = "Your eating sound, picking up and putting down food, biting and chewing, creatures eating, and plates and cutlery in taverns.",
+        tooltip = "Players and creatures eating, biting and chewing, food being picked up or put down, and tavern plates and cutlery.",
         tier = 1,
     },
     {
         key = "mouth",
         label = "Drinking and mouth sounds",
-        tooltip = "Your drinking sound, drinking brews and tea, licking, and the kiss emote for every race.",
+        tooltip = "Drinking, licking and the kiss emote.",
         tier = 1,
     },
     {
@@ -29,31 +29,31 @@ ns.CATEGORIES = {
     {
         key = "breath",
         label = "Sighs, yawns and breathing",
-        tooltip = "The sigh and yawn emotes, character and creature breathing, and panting.",
+        tooltip = "Sigh and yawn emotes, breathing and panting.",
         tier = 2,
     },
     {
         key = "tradeskill",
         label = "Tradeskills",
-        tooltip = "Cooking, tailoring, leatherworking, herbalism and sharpening stones. Mining, blacksmithing, alchemy and engineering are listed too, but only their own checkboxes mute them.",
+        tooltip = "Cooking, tailoring, leatherworking, herbalism and sharpening stones. Mining, blacksmithing, alchemy and engineering are listed too, but muted only by their own checkboxes.",
         tier = 2,
     },
     {
         key = "paper",
         label = "Paper, pages and writing",
-        tooltip = "Page turns, the quest log, spellbook and map, parchment, books, and quill scratching while quest text writes out.",
+        tooltip = "Page turns, books, the quest log, spellbook and map, and the quill as quest text writes out.",
         tier = 3,
     },
     {
         key = "rustle",
         label = "Rustling bags, cloth and leather",
-        tooltip = "Picking up and putting down bags, cloth and leather, bag sorting and skinning.",
+        tooltip = "Moving bags, cloth and leather, sorting bags, and skinning.",
         tier = 3,
     },
     {
         key = "drip",
         label = "Dripping water",
-        tooltip = "Water, oil and other drips in caves and buildings. Drips mixed into a whole cave's ambience are not included.",
+        tooltip = "Drips in caves and buildings. Drips that are part of a cave's ambience still play.",
         tier = 3,
     },
     {
@@ -65,13 +65,13 @@ ns.CATEGORIES = {
     {
         key = "hands",
         label = "Whistling, clapping and ticking",
-        tooltip = "The whistle and clap emotes, knuckle cracking, a ticking clock and countdown ticks.",
+        tooltip = "Whistle and clap emotes, knuckle cracking, clocks and countdown ticks.",
         tier = 3,
     },
     {
         key = "fishing",
         label = "Fishing",
-        tooltip = "Cuts distractions while you fish: other splashing, waves, creaking, shore creatures, ambience and music. The cast, reel-in and bobber splash are muted only by their own checkboxes.",
+        tooltip = "Cut distractions while you fish: other splashing, waves, creaking, shore creatures, ambience and music.",
         tier = 4, -- it changes the game's own volume settings, so only its checkbox turns it on
     },
 }
