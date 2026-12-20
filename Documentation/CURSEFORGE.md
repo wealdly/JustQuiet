@@ -61,7 +61,7 @@ To get a silenced sound back, untick it or its category. Setting Volume to 100% 
 
 The **Fishing** page has options that apply only while you fish (a fishing pole in your hand or your line out), so your bite stands out. Coverage never turns them on; the Fishing checkbox turns them all on, or pick them one by one.
 
-- **Background sound while fishing** keeps the game's sound on while another window is in front, so you still hear your bite.
+- **Background sound while fishing** keeps the game's sound on while another window is in front, so you still hear your bite. While your line is out, music, ambience, dialog, emotes, pet sounds and error speech are silent, also with the game in front, because an addon cannot tell which window is in front. Effects such as nearby spells and footsteps still play.
 - **Shore creatures** (crabs, frogs, turtles, fish, birds) silences their footsteps and idle sounds nearby. Their combat sounds still play.
 - **Mute other splashing** silences splashes that can sound like a bite: characters and creatures wading or dropping into water, splashing water and bobbing buoys.
 - **Waves and waterfalls** silences waves on the shore and waterfalls nearby.
@@ -92,7 +92,7 @@ The sound list is a plain CSV in the GitHub repo at Data/sounds.csv. It is publi
 
 ### Notes
 
-- Your volume settings and all other sounds stay the same, unless you turn on the fishing options, which change Ambience and Music only while you fish.
+- Your volume settings and all other sounds stay the same, unless you turn on the fishing options, which change some of the game's sound settings only while you fish.
 - Removing JustQuiet? Untick **Enable JustQuiet** first. If you only disable it in the AddOns list, its sounds stay muted until you restart the game.
 - Works on **Retail** and **WoW Forever**.
 - Missing a sound? Leave a comment or open a GitHub issue and tell us what you were doing when you heard it.

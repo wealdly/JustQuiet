@@ -71,7 +71,9 @@ or your line out), so your bite stands out. Coverage never turns them on; the Fi
 turns them all on, or pick them one by one.
 
 - **Background sound while fishing** keeps the game's sound on while another window is in front, so
-  you still hear your bite.
+  you still hear your bite. While your line is out, music, ambience, dialog, emotes, pet sounds
+  and error speech are silent, also with the game in front, because an addon cannot tell which
+  window is in front. Effects such as nearby spells and footsteps still play.
 - **Shore creatures** (crabs, frogs, turtles, fish, birds) silences their footsteps and idle sounds nearby.
   Their combat sounds still play.
 - **Mute other splashing** silences splashes that can sound like a bite: characters and
@@ -122,7 +124,7 @@ search or add there. If you switch it off, adding by file ID still works.
 ## Notes
 
 - Your volume settings and all other sounds stay the same, unless you turn on the fishing
-  options, which change Ambience and Music only while you fish.
+  options, which change some of the game's sound settings only while you fish.
 - Removing JustQuiet? Untick Enable JustQuiet first. If you only disable it in the AddOns list,
   its sounds stay muted until you restart the game.
 - Some auto-loot addons unmute sounds while you loot, which can undo a mute for a moment.

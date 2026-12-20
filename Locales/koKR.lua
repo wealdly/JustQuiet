@@ -69,7 +69,7 @@ L["Turns JustQuiet's Fishing options on or off. While JustQuiet is on, this butt
 L["Quiet"] = "조용히"
 L["Sound"] = "소리"
 L["Background sound while fishing"] = "낚시 중 배경에서 소리 재생"
-L["Keeps the game's sound on while another window is in front, so you still hear your bite. Your own setting is put back when you stop fishing."] = "다른 창이 앞에 있어도 게임 소리를 켜 두어 입질 소리를 들을 수 있게 합니다. 낚시를 그만두면 원래 설정으로 돌아갑니다."
+L["Keeps the game's sound on while another window is in front, so you still hear your bite. While your line is out, music, ambience, dialog, emotes, pet sounds and error speech are silent, also with the game in front. Your own settings are put back afterwards."] = "다른 창이 앞에 있어도 게임 소리를 켜 두어 입질 소리를 들을 수 있게 합니다. 낚싯줄을 던져 둔 동안에는 게임 창이 앞에 있어도 음악, 환경 소리, 대화, 감정 표현, 소환수 소리, 오류 음성이 나지 않습니다. 이후 원래 설정으로 돌아갑니다."
 L["Fishing sounds: cast, reel-in and bobber splash"] = "낚시 소리: 던지기, 감기, 낚시찌 첨벙 소리"
 L["Show or hide these sounds. They tell you what your line is doing, so only their own checkboxes mute them."] = "이 소리들을 표시하거나 숨깁니다. 낚싯줄의 상태를 알려 주므로 각자의 확인란으로만 음소거됩니다."
 L["Game volumes"] = "게임 음량"

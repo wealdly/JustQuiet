@@ -726,9 +726,81 @@ end
     opt(g11.options, "sounds_fishing", "background").set(None, True)
     if g11.cvars.Sound_EnableSoundWhenGameIsInBG != "1":
         fails.append(f"Sound in background was not turned on while fishing: {g11.cvars.Sound_EnableSoundWhenGameIsInBG}")
+    # With it on, only the effects channel plays while the line is out. Between casts the pole
+    # alone keeps the background sound, and the other channels are the player's own again.
+    own = {"Sound_AmbienceVolume": "0.6", "Sound_MusicVolume": "0.4", "Sound_DialogVolume": "0.8",
+           "Sound_EnableEmoteSounds": "1", "Sound_EnablePetSounds": "0", "Sound_EnableErrorSpeech": "1"}
+    for cvar, value in own.items():
+        g11.cvars[cvar] = value
+    for cast in (1, 2):
+        cue(g11, "UNIT_SPELLCAST_CHANNEL_START", "player", 7620)
+        loud = [c for c in own if float(g11.cvars[c]) != 0]
+        if loud or g11.cvars.Sound_EnableSoundWhenGameIsInBG != "1":
+            fails.append(f"cast {cast}: channels left playing while the line is out: {loud}")
+        cue(g11, "UNIT_SPELLCAST_CHANNEL_STOP", "player", 7620)
+        changed = [c for c, v in own.items() if float(g11.cvars[c]) != float(v)]
+        if changed or g11.cvars.Sound_EnableSoundWhenGameIsInBG != "1":
+            fails.append(f"cast {cast}: not put back when the line came in: {changed}")
+    # A loading screen ends the cast without a stop event.
+    cue(g11, "UNIT_SPELLCAST_CHANNEL_START", "player", 7620)
+    g11.fireSpell("PLAYER_ENTERING_WORLD")
+    if any(float(g11.cvars[c]) != float(v) for c, v in own.items()):
+        fails.append("a loading screen during a cast left the game's channels silent")
+    # Turned down for the whole of fishing, ambience goes silent for the cast, then back to its level.
+    opt(g11.options, "sounds_fishing", "level").set(None, 0.2)
+    opt(g11.options, "sounds_fishing", "ambience").set(None, True)
+    levels = [float(g11.cvars.Sound_AmbienceVolume)]
+    cue(g11, "UNIT_SPELLCAST_CHANNEL_START", "player", 7620)
+    levels.append(float(g11.cvars.Sound_AmbienceVolume))
+    cue(g11, "UNIT_SPELLCAST_CHANNEL_STOP", "player", 7620)
+    levels.append(float(g11.cvars.Sound_AmbienceVolume))
+    if levels != [0.2, 0, 0.2]:
+        fails.append(f"ambience did not go to its level, silent, its level: {levels}")
+    # A change the player makes during the cast stands.
+    cue(g11, "UNIT_SPELLCAST_CHANNEL_START", "player", 7620)
+    g11.cvars.Sound_DialogVolume = "0.5"
+    cue(g11, "UNIT_SPELLCAST_CHANNEL_STOP", "player", 7620)
+    if g11.cvars.Sound_DialogVolume != "0.5":
+        fails.append("the player's own dialog volume was overwritten when the line came in")
+    # Switched off, the cast changes none of them.
+    opt(g11.options, "sounds_fishing", "background").set(None, False)
+    cue(g11, "UNIT_SPELLCAST_CHANNEL_START", "player", 7620)
+    if g11.cvars.Sound_EnableEmoteSounds != "1" or float(g11.cvars.Sound_MusicVolume) != 0.4:
+        fails.append("the cast silenced channels with background sound off")
+    cue(g11, "UNIT_SPELLCAST_CHANNEL_STOP", "player", 7620)
+    opt(g11.options, "sounds_fishing", "background").set(None, True)
     g11.equip(1234)
+    if float(g11.cvars.Sound_AmbienceVolume) != 0.6:
+        fails.append("ambience was not put back after fishing")
     if g11.cvars.Sound_EnableSoundWhenGameIsInBG != "0":
         fails.append(f"Sound in background was not put back after fishing: {g11.cvars.Sound_EnableSoundWhenGameIsInBG}")
+    # Every other way a cast can end puts the silenced channels back too.
+    def silenced():
+        return [c for c in own if float(g11.cvars[c]) == 0 and float(own[c]) != 0]
+    for cvar, value in own.items():
+        g11.cvars[cvar] = value
+    for name, stop, undo in (
+        ("the option off", lambda: opt(g11.options, "sounds_fishing", "background").set(None, False),
+         lambda: opt(g11.options, "sounds_fishing", "background").set(None, True)),
+        ("JustQuiet off", lambda: opt(g11.options, "general", "enabled").set(None, False),
+         lambda: opt(g11.options, "general", "enabled").set(None, True)),
+        ("logging out", lambda: g11.fire("PLAYER_LOGOUT"), lambda: None),
+    ):
+        cue(g11, "UNIT_SPELLCAST_CHANNEL_START", "player", 7620)
+        if not silenced():
+            fails.append(f"nothing was silenced before {name}")
+        stop()
+        left = [c for c in silenced() if c != "Sound_AmbienceVolume"]
+        if left:
+            fails.append(f"{name} during a cast left channels silent: {left}")
+        undo()
+        cue(g11, "UNIT_SPELLCAST_CHANNEL_STOP", "player", 7620)
+    # A game that closed mid-cast is repaired at the next login.
+    lua12, _ = load("cvars.Sound_DialogVolume = '0' cvars.Sound_EnableEmoteSounds = '0' "
+                    "JustQuietSettings = { fishing = { saved = { dialog = 0.8, emotes = 1 } } }", project=18)
+    g12 = lua12.globals()
+    if float(g12.cvars.Sound_DialogVolume) != 0.8 or float(g12.cvars.Sound_EnableEmoteSounds) != 1:
+        fails.append("channels left silent by a closed game were not put back at login")
 
     # A fishing helper's loud button turns JustQuiet's Fishing options on and off instead, and
     # its own volume change is turned off through its own click; with JustQuiet off it is left alone.

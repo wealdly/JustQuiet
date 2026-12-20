@@ -122,12 +122,16 @@ local SHORE_FILES = {
     },
 }
 -- Game sound settings changed while the player fishes: Ambience (which carries the sound of the
--- water) and Music are turned down, and sound in the background is turned on. What the player had is kept in settings.fishing.saved until
--- it is put back, so a game that closes mid-cast is repaired at the next login.
-local DUCK_CVARS = { ambience = "Sound_AmbienceVolume", music = "Sound_MusicVolume",
-    background = "Sound_EnableSoundWhenGameIsInBG" }
--- Settings turned to a fixed value while fishing rather than to the fishing level.
-local FISHING_VALUE = { background = 1 }
+-- water) and Music are turned down, and sound in the background is turned on. With that on, all
+-- but the effects channel, which carries the bite, is silent while the line is out. An addon
+-- cannot tell whether the game window is in front, so this holds in both cases. Music and
+-- ambience go by volume because switching them off and on restarts the zone music every cast.
+-- What the player had is kept in settings.fishing.saved until it is put back, so a game that
+-- closes mid-cast is repaired at the next login.
+local FISHING_CVARS = { ambience = "Sound_AmbienceVolume", music = "Sound_MusicVolume",
+    background = "Sound_EnableSoundWhenGameIsInBG", dialog = "Sound_DialogVolume",
+    emotes = "Sound_EnableEmoteSounds", pets = "Sound_EnablePetSounds",
+    speech = "Sound_EnableErrorSpeech" }
 
 local function ReadVolume(cvar)
     local get = GetCVar
@@ -237,6 +241,14 @@ end
 -- player moved the slider during the cast: their choice stands, and nothing is put back.
 local wrote, playerTook = {}, {}
 
+-- The value a game sound setting takes right now, or nil to leave it as the player has it.
+local function FishingValue(key, level)
+    local background = FishingOption("background")
+    if key == "background" then return background and 1 or nil end
+    if background and lineOut then return 0 end
+    if (key == "ambience" or key == "music") and FishingOption(key) then return level / 100 end
+end
+
 local function ApplyFishingVolumes(s)
     local f = s.fishing
     if not f then return end
@@ -244,9 +256,10 @@ local function ApplyFishingVolumes(s)
     if not fishing then
         for key in pairs(playerTook) do playerTook[key] = nil end
     end
-    for key, cvar in pairs(DUCK_CVARS) do
+    for key, cvar in pairs(FISHING_CVARS) do
         local saved = f.saved[key]
-        if active and FishingOption(key) and not playerTook[key] then
+        local level = active and FishingValue(key, f.level)
+        if level and not playerTook[key] then
             local now = ReadVolume(cvar)
             if wrote[key] ~= nil and now ~= nil and math.abs(now - wrote[key]) > 0.005 then
                 playerTook[key] = true
@@ -257,11 +270,8 @@ local function ApplyFishingVolumes(s)
                     f.saved[key] = now
                 end
                 if saved ~= nil then
-                    local level = FISHING_VALUE[key]
-                    if level == nil then
-                        level = f.level / 100
-                        if level > saved then level = saved end -- never louder than the player had it
-                    end
+                    -- never louder than the player had it
+                    if key ~= "background" and level > saved then level = saved end
                     if now ~= level then WriteVolume(cvar, level) end
                     wrote[key] = level
                 end
@@ -502,8 +512,13 @@ local function UpdateFishing()
 end
 
 local function SetFishing(value)
+    if lineOut == value then return end
     lineOut = value
-    UpdateFishing()
+    if fishing and holdingPole then
+        ApplyFishingVolumes(GetSettings()) -- still fishing: only the game's volumes follow the line
+    else
+        UpdateFishing()
+    end
 end
 
 local function UpdateFishingPole()
@@ -998,7 +1013,7 @@ local function AddFishingArgs(args)
     }
     args.background = {
         type = "toggle", order = 4.6, width = "full", name = L["Background sound while fishing"],
-        desc = L["Keeps the game's sound on while another window is in front, so you still hear your bite. Your own setting is put back when you stop fishing."],
+        desc = L["Keeps the game's sound on while another window is in front, so you still hear your bite. While your line is out, music, ambience, dialog, emotes, pet sounds and error speech are silent, also with the game in front. Your own settings are put back afterwards."],
         disabled = IsDisabled,
         get = function() return FishingOption("background") end,
         set = function(_, value) SetFishingOption("background", value) end,
@@ -1554,7 +1569,7 @@ frame:SetScript("OnEvent", function(_, event, unit, _, spellID)
         WatchForHelperBar()
     elseif event == "PLAYER_ENTERING_WORLD" then
         -- A loading screen ends any channel, and its stop event may never arrive: the line is in.
-        lineOut = false
+        SetFishing(false)
         UpdateFishingPole()
     elseif event == "PLAYER_EQUIPMENT_CHANGED" then
         if unit == (INVSLOT_MAINHAND or 16) then UpdateFishingPole() end

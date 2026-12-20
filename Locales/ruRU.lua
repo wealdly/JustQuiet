@@ -69,7 +69,7 @@ L["Turns JustQuiet's Fishing options on or off. While JustQuiet is on, this butt
 L["Quiet"] = "Тихо"
 L["Sound"] = "Звук"
 L["Background sound while fishing"] = "Звук в фоне во время рыбалки"
-L["Keeps the game's sound on while another window is in front, so you still hear your bite. Your own setting is put back when you stop fishing."] = "Оставляет звук игры включенным, когда впереди другое окно, чтобы вы слышали поклевку. Ваша настройка возвращается, когда вы заканчиваете рыбачить."
+L["Keeps the game's sound on while another window is in front, so you still hear your bite. While your line is out, music, ambience, dialog, emotes, pet sounds and error speech are silent, also with the game in front. Your own settings are put back afterwards."] = "Оставляет звук игры включенным, когда впереди другое окно, чтобы вы слышали поклевку. Пока леска заброшена, музыка, окружение, диалоги, эмоции, звуки питомцев и голосовые сообщения об ошибках отключены, даже если окно игры впереди. Затем ваши настройки возвращаются."
 L["Fishing sounds: cast, reel-in and bobber splash"] = "Звуки рыбалки: заброс, сматывание и всплеск поплавка"
 L["Show or hide these sounds. They tell you what your line is doing, so only their own checkboxes mute them."] = "Показывает или скрывает эти звуки. Они сообщают, что происходит с леской, поэтому их заглушают только их собственные флажки."
 L["Game volumes"] = "Громкость игры"
