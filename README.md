@@ -4,7 +4,7 @@ A World of Warcraft addon that turns down game sounds that commonly bother peopl
 misophonia. It starts with eating, drinking and other mouth sounds, and can also cover paper,
 rustling, dripping water and hissing.
 
-The list holds about 550 sounds (about 300 on WoW Forever). Install it and it starts working
+The list holds about 1,000 sounds (about 700 on WoW Forever). Install it and it starts working
 right away, and you can still choose single sounds.
 
 Works on Retail and WoW Forever.
@@ -27,7 +27,7 @@ The **Coverage** choice sets how much of the list is used.
 | Coverage | Adds |
 |---|---|
 | **Strongest triggers** | Eating, chewing, drinking and other mouth sounds, including your own eating and drinking, biting, brews and the kiss emote |
-| **Common triggers** (default) | Sniffing, coughing and other nose and throat sounds, sighs, yawns and breathing, plus tradeskills: cooking, tailoring, leatherworking, herbalism and sharpening stones |
+| **Common triggers** (default) | Sniffing, coughing and other nose and throat sounds, sighs, yawns and breathing, plus tradeskills: cooking, tailoring, leatherworking, herbalism and sharpening stones. Also squishy hits and bleeding: weapons and claws striking flesh, and abilities such as Rend and Gouge |
 | **Everything on the list** | Paper and writing, rustling bags and cloth, dripping water, hissing steam, and whistling, clapping and ticking |
 
 ## Options
@@ -39,9 +39,10 @@ Type `/jquiet` or open Options > AddOns > JustQuiet.
 - **Coverage** picks one of the three levels above.
 - **Category checkboxes** add or remove a whole group on top of Coverage.
 - **Category pages** list every sound in a group by what you hear, such as "Spellbook: turn
-  page". Each has its own checkbox and a **Play** button so you can hear it first. A choice here
+  page". Each has a checkbox and a **Play** button so you can hear it first. A choice here
   wins over the category checkbox. Sounds marked **(quieter)** play at your Volume setting when
   the interface plays them or you do them yourself.
+  On the squishy hits page, all variants of a sound share one checkbox.
 - **Your sounds** lists the sounds you added yourself. Find more there by name or file ID.
 - **Reset all** brings back the defaults. Your own sounds stay.
 
@@ -102,7 +103,7 @@ ones you want and press **Add ticked sounds**. One sound is often several files 
 so JustQuiet then offers the rest of that set.
 
 You can also type one or more file IDs there, or use `/jquiet add <id>`. Give a sound your own name
-with its **Rename** button. An added sound is muted like most of the list. Please tell us about it
+with its **Edit** button. An added sound is muted like most of the list. Please tell us about it
 too, so it can join the list.
 
 The names come in a second addon folder, **JustQuiet: sound names**, which loads only when you

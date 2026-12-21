@@ -254,6 +254,37 @@ def main():
     if s.sounds[first[1]] is not None:
         fails.append("a choice matching the category was stored as an override")
 
+    # Squishy hits: the variants of a sound share one row, which switches and plays them all
+    flesh = opt(o, "sounds_flesh")
+    hits = [e[1] for e in ns.SOUNDS.values() if e[2] == "flesh" and e[3] == "Sword: hit" and g.muted[e[1]]]
+    swords = [v for v in flesh.args.values() if v.type == "toggle" and (v.name if isinstance(v.name, str) else v.name()) == "Sword: hit"]
+    if len(hits) < 10 or len(swords) != 1:
+        fails.append(f"{len(hits)} sword hits are muted by default, on {len(swords)} rows; want many on one row")
+    else:
+        sword = swords[0]
+        sword.set(None, False)
+        if sword.get() or any(g.muted[i] or s.sounds[i] is not False for i in hits):
+            fails.append("unticking a shared row did not unmute every variant")
+        s.sounds[hits[0]] = None
+        if sword.get() or f"1/{len(hits)}" not in sword.name():
+            fails.append("a shared row with one variant on does not say so")
+        sword.set(None, True)
+        if not sword.get() or not all(g.muted[i] and s.sounds[i] is None for i in hits):
+            fails.append("ticking a shared row did not bring every variant back")
+        sword.set(None, False)
+        flesh.args.reset.func()
+        if not sword.get() or not all(g.muted[i] and s.sounds[i] is None for i in hits):
+            fails.append("Reset this list did not bring a shared row back")
+        play = next(v for v in flesh.args.values() if v.order == sword.order + 1)
+        before = len(g.played)
+        for _ in range(len(hits) + 1):
+            play.func(None)
+        heard = [g.played[i].file for i in range(before + 1, len(g.played) + 1)]
+        if sorted(heard[:-1]) != sorted(hits) or heard[-1] != heard[0]:
+            fails.append("Play on a shared row did not step through every variant and start over")
+        if f"{len(hits)} sound files" not in sword.desc:
+            fails.append("a shared row does not say how many sound files it covers")
+
     # a category above Coverage ticked, then unticked back
     hiss = opt(o, "general", "cat_hiss")
     hiss.set(None, True)
@@ -481,10 +512,10 @@ def main():
         if not all(s3.custom[i] for i in (562385, 562386, 562393)) or custom3.args.addPicked.hidden() is not True:
             fails.append("adding the family did not add all of it and clear the results")
         if not opt(custom3, "t562394").hidden() or not opt(custom3, "t562385").hidden():
-            fails.append("a name box is open before Rename is pressed")
+            fails.append("a name box is open before Edit is pressed")
         opt(custom3, "n562394").func(None)
         if opt(custom3, "t562394").hidden() or not opt(custom3, "t562385").hidden():
-            fails.append("Rename did not open the name box under its own row only")
+            fails.append("Edit did not open the name box under its own row only")
         opt(custom3, "t562394").set(None, "  Tiger bite ")
         if "Tiger bite" not in opt(custom3, "c562394").name or not opt(custom3, "t562394").hidden():
             fails.append("renaming a sound did not change its row and close the name box")
@@ -494,6 +525,13 @@ def main():
         opt(custom3, "t562394").set(None, "")
         if "mtigerattacka" not in opt(custom3, "c562394").name:
             fails.append("clearing a sound's name did not bring back its file name")
+        # the options window fits 2.5 widths: a row, and the edit line under it, must not wrap
+        def width(*keys):
+            return sum({"half": 0.5, "double": 2, None: 1}.get(w, w) for w in (opt(custom3, k + "562394").width for k in keys))
+        if width("c", "p", "n") > 2.5 or width("t", "r") > 2.5:
+            fails.append("a row on the Your sounds page is too wide and wraps")
+        if not opt(custom3, "r562394").hidden():
+            fails.append("Remove shows before Edit is pressed")
         opt(custom3, "r562394").func(None)
         if s3.custom[562394] is not None or s3.names[562394] is not None or s3.labels[562394] is not None:
             fails.append("Remove left the sound's names behind")

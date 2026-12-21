@@ -39,6 +39,13 @@ ns.CATEGORIES = {
         tier = 2,
     },
     {
+        key = "flesh",
+        label = "Squishy hits and bleeding",
+        tooltip = "Weapons striking flesh, and the bleeding and gore of abilities such as Rend and Gouge. Hits on metal, wood and other materials still play.",
+        tier = 2,
+        merged = true, -- hundreds of near-identical variants, so sounds sharing a label share a row
+    },
+    {
         key = "paper",
         label = "Paper, pages and writing",
         tooltip = "Page turns, books, the quest log, spellbook and map, and the quill as quest text writes out.",

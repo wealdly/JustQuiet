@@ -18,7 +18,7 @@ Audio & Video (secondary: Miscellaneous)
 
 **JustQuiet** turns down game sounds that commonly bother players with misophonia. It starts with eating, drinking and other mouth sounds, and can also cover paper, rustling, dripping water and hissing.
 
-The list holds about 550 sounds (about 300 on WoW Forever), so there are no sound IDs to look up. Install it and it starts working right away.
+The list holds about 1,000 sounds (about 700 on WoW Forever), so there are no sound IDs to look up. Install it and it starts working right away.
 
 ### Why JustQuiet
 
@@ -31,7 +31,7 @@ Triggers differ from person to person, and every sound you turn down is somethin
 The **Coverage** choice sets how much of the list is used.
 
 - **Strongest triggers** covers eating, chewing, drinking and other mouth sounds, including your own eating and drinking, biting, brews and the kiss emote.
-- **Common triggers** is the default. It adds sniffing, coughing and other nose and throat sounds, sighs, yawns and breathing, plus tradeskills: cooking, tailoring, leatherworking, herbalism and sharpening stones.
+- **Common triggers** is the default. It adds sniffing, coughing and other nose and throat sounds, sighs, yawns and breathing, plus tradeskills: cooking, tailoring, leatherworking, herbalism and sharpening stones. It also covers squishy hits and bleeding: weapons and claws striking flesh, and abilities such as Rend and Gouge.
 - **Everything on the list** adds paper and writing, rustling bags and cloth, dripping water, hissing steam, and whistling, clapping and ticking.
 
 ### Options
@@ -42,7 +42,7 @@ Type **/jquiet** or open Options > AddOns > JustQuiet.
 - **Volume** sets how loud the chosen sounds play, starting at 25%.
 - **Coverage** picks one of the three levels above.
 - **Category checkboxes** add or remove a whole group on top of Coverage.
-- **Category pages** list every sound in a group by what you hear, such as "Spellbook: turn page". Each has its own checkbox and a **Play** button so you can hear it first. Sounds marked **(quieter)** play at your Volume setting when the interface plays them or you do them yourself.
+- **Category pages** list every sound in a group by what you hear, such as "Spellbook: turn page". Each has a checkbox and a **Play** button so you can hear it first. On the squishy hits page, all variants of a sound share one checkbox. Sounds marked **(quieter)** play at your Volume setting when the interface plays them or you do them yourself.
 - **Your sounds** lists the sounds you added. Find more there by typing part of a name, such as tiger stand, or a file ID. Play a match to check it, tick it and add it. JustQuiet then offers the other files the game plays in its place. You can rename your sounds.
 - **Reset all** brings back the defaults. Your own sounds stay.
 

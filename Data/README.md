@@ -14,21 +14,21 @@ for any purpose without asking or giving credit. A link back is welcome.
 | Column | Meaning |
 |---|---|
 | `file_id` | The sound's FileDataID, as used by `MuteSoundFile` and `PlaySoundFile` |
-| `category` | `eating`, `mouth`, `nose`, `breath`, `paper`, `rustle`, `drip`, `hiss`, `hands` (whistling, clapping, ticking) or `tradeskill` |
+| `category` | `eating`, `mouth`, `nose`, `breath`, `paper`, `rustle`, `drip`, `hiss`, `hands` (whistling, clapping, ticking), `tradeskill` or `flesh` (weapon hits on flesh, bleeding and gore) |
 | `clients` | Clients whose sound kits play the file: `retail`, `forever` or both joined by `+` |
 | `path` | File path from the community listfile |
 | `note` | Optional: a readable name for the sound, shown in JustQuiet's options |
 
 JustQuiet's Coverage levels group the categories: `eating` and `mouth` are the strongest
-triggers, `nose`, `breath` and `tradeskill` are common triggers, and `paper`, `rustle`, `drip`, `hiss` and `hands` join
+triggers, `nose`, `breath`, `tradeskill` and `flesh` are common triggers, and `paper`, `rustle`, `drip`, `hiss` and `hands` join
 at the widest level.
 
 ## How it was made
 
 Candidates were matched by file name in the community listfile and kept only if a client's
 `SoundKitEntry` table plays them (Retail 12.1.7.71240, WoW Forever 1.60.1.71139). Every entry was
-then checked by hand. Combat hits, spell impacts, boss and NPC voice lines and sounds that warn
-the player of something were left out. File names can mislead, so a few entries may not sound
+then checked by hand, except `flesh`, which was chosen by file name alone. Other combat hits and
+spell impacts, boss and NPC voice lines and sounds that warn the player of something were left out. File names can mislead, so a few entries may not sound
 like their category. Issues and pull requests are welcome.
 
 ## Using it

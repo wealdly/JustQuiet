@@ -1056,17 +1056,23 @@ local function BuildCategoryGroup(cat, order)
             end,
         },
     }
-    -- Labels that repeat among the sounds this client plays are numbered: "Skinning 1".
-    local total, seen = {}, {}
+    -- Labels that repeat among the sounds this client plays are numbered ("Skinning 1"), or
+    -- share one row in a merged category.
+    local variants, seen = {}, {}
     for _, entry in ipairs(ns.SOUNDS) do
-        if entry[2] == cat.key and OnThisClient(entry[1]) then total[entry[3]] = (total[entry[3]] or 0) + 1 end
+        if entry[2] == cat.key and OnThisClient(entry[1]) then
+            local files = variants[entry[3]] or {}
+            variants[entry[3]] = files
+            files[#files + 1] = entry[1]
+        end
     end
     -- ns.SOUNDS is sorted by group, then label: a header starts each group. Every option gets
     -- its own order: AceConfigDialog sorts ties by name, which would misplace a header.
     local count, row, group = 0, 10, nil
     for _, entry in ipairs(ns.SOUNDS) do
         local fileID = entry[1]
-        if entry[2] == cat.key and OnThisClient(fileID) then
+        local files = variants[entry[3]]
+        if entry[2] == cat.key and OnThisClient(fileID) and not (cat.merged and files[1] ~= fileID) then
             count = count + 1
             if entry[4] ~= group then
                 group = entry[4]
@@ -1075,26 +1081,56 @@ local function BuildCategoryGroup(cat, order)
             end
             row = row + 2
             local label = entry[3]
-            if total[label] > 1 then
+            local name
+            local tooltip = SoundTooltip(fileID, entry[5])
+            if not cat.merged then files = { fileID } end
+            if cat.merged and #files > 1 then
+                tooltip = L["%d sound files. Play steps through them."]:format(#files) .. "\n\n" .. L["Silent below 100% Volume."]
+                -- Variants can differ, such as one the player had added by hand: say how many are on.
+                name = function()
+                    local on = 0
+                    for _, id in ipairs(files) do
+                        if IsSoundOn(id) then on = on + 1 end
+                    end
+                    if on == 0 or on == #files then return label end
+                    return label .. "  |cff808080" .. on .. "/" .. #files .. "|r"
+                end
+            elseif #variants[label] > 1 then
                 seen[label] = (seen[label] or 0) + 1
                 label = label .. " " .. seen[label]
             end
+            name = name or SoundLabel(fileID, label)
             args["s" .. fileID] = {
                 type = "toggle", order = row, width = "double",
-                name = SoundLabel(fileID, label),
-                desc = SoundTooltip(fileID, entry[5]),
+                name = name,
+                desc = tooltip,
                 disabled = IsDisabled,
-                get = function() return IsSoundOn(fileID) end,
+                get = function()
+                    for _, id in ipairs(files) do
+                        if not IsSoundOn(id) then return false end
+                    end
+                    return true
+                end,
                 set = function(_, value)
-                    if value == DefaultOn(fileID) then
-                        s.sounds[fileID] = nil
-                    else
-                        s.sounds[fileID] = value
+                    for _, id in ipairs(files) do
+                        if value == DefaultOn(id) then
+                            s.sounds[id] = nil
+                        else
+                            s.sounds[id] = value
+                        end
                     end
                     RequestApply()
                 end,
             }
-            args["p" .. fileID] = PlayButton(fileID, row + 1)
+            local play = PlayButton(fileID, row + 1)
+            if #files > 1 then
+                local nextFile = 0
+                play.func = function()
+                    nextFile = nextFile % #files + 1
+                    Preview(files[nextFile])
+                end
+            end
+            args["p" .. fileID] = play
         end
     end
     if count == 0 then return nil end
@@ -1103,16 +1139,16 @@ local function BuildCategoryGroup(cat, order)
 end
 
 -- The Your sounds page changes as sounds are found, added and removed, so its rows are rebuilt.
--- Each row is a checkbox, Play, Rename and Remove. Rename opens a name box under its own row;
--- renameID is the sound whose box is open.
-local renameID
+-- Each row is a checkbox, Play and Edit, as wide as the options window holds. Edit opens a line
+-- under its own row with a name box and Remove; editID is the sound whose line is open.
+local editID
 local FillResultArgs
 local function FillCustomArgs(args)
     local s = GetSettings()
     for key in pairs(args) do
         if key:match("^[cpnrt]%d") then args[key] = nil end
     end
-    if renameID and s.custom[renameID] == nil then renameID = nil end
+    if editID and s.custom[editID] == nil then editID = nil end
     local ids = {}
     for fileID in pairs(s.custom) do ids[#ids + 1] = fileID end
     table.sort(ids)
@@ -1130,16 +1166,17 @@ local function FillCustomArgs(args)
         }
         args["p" .. fileID] = PlayButton(fileID, row + 1)
         args["n" .. fileID] = {
-            type = "execute", order = row + 2, width = "half", name = L["Rename"],
-            desc = L["Give this sound your own name."],
+            type = "execute", order = row + 2, width = "half", name = L["Edit"],
+            desc = L["Rename or remove this sound."],
             disabled = IsDisabled,
             func = function()
-                if renameID == fileID then renameID = nil else renameID = fileID end
+                if editID == fileID then editID = nil else editID = fileID end
             end,
         }
         args["r" .. fileID] = {
-            type = "execute", order = row + 3, width = "half", name = L["Remove"],
+            type = "execute", order = row + 4, width = "half", name = L["Remove"],
             disabled = IsDisabled,
+            hidden = function() return editID ~= fileID end,
             func = function()
                 RemoveSound(fileID)
                 FillCustomArgs(args)
@@ -1148,15 +1185,15 @@ local function FillCustomArgs(args)
             end,
         }
         args["t" .. fileID] = {
-            type = "input", order = row + 4, width = "double", name = L["New name"],
+            type = "input", order = row + 3, width = "double", name = L["New name"],
             desc = L["Type a name and press Enter. Leave it empty to go back to the file name."],
             disabled = IsDisabled,
-            hidden = function() return renameID ~= fileID end,
+            hidden = function() return editID ~= fileID end,
             get = function() return s.labels[fileID] or "" end,
             set = function(_, value)
                 value = strtrim(value or "")
                 if value == "" then s.labels[fileID] = nil else s.labels[fileID] = value end
-                renameID = nil
+                editID = nil
                 FillCustomArgs(args)
             end,
         }
@@ -1448,9 +1485,13 @@ local function BuildOptionsTable()
             end,
         },
     }
-    local size = {}
+    local size, counted = {}, {}
     for _, entry in ipairs(ns.SOUNDS) do
-        if OnThisClient(entry[1]) and not OWN_CHECKBOX[entry[1]] then size[entry[2]] = (size[entry[2]] or 0) + 1 end
+        local row = categoryByKey[entry[2]].merged and entry[3] or entry[1]
+        if OnThisClient(entry[1]) and not OWN_CHECKBOX[entry[1]] and not counted[row] then
+            counted[row] = true
+            size[entry[2]] = (size[entry[2]] or 0) + 1
+        end
     end
     for i, cat in ipairs(ns.CATEGORIES) do
         local key = cat.key

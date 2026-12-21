@@ -552,3 +552,494 @@ file_id,category,clients,path,note
 569812,tradeskill,retail+forever,sound/spells/tradeskills/alchemycraftingc.ogg,Alchemy
 569823,tradeskill,retail+forever,sound/spells/tradeskills/engineering.ogg,Engineering
 568535,eating,retail+forever,sound/spells/cannilbalizeloop.ogg,Cannibalize
+567619,flesh,retail+forever,sound/item/weapons/axe1h/m1haxehitfleshcrit.ogg,Axe: critical hit
+1324858,flesh,retail+forever,sound/item/weapons/axe2h/2h_axe_hitflesh_crit_combatrevamp_01.ogg,Axe: critical hit
+1324859,flesh,retail+forever,sound/item/weapons/axe2h/2h_axe_hitflesh_crit_combatrevamp_02.ogg,Axe: critical hit
+1324860,flesh,retail+forever,sound/item/weapons/axe2h/2h_axe_hitflesh_crit_combatrevamp_03.ogg,Axe: critical hit
+1324861,flesh,retail+forever,sound/item/weapons/axe2h/2h_axe_hitflesh_crit_combatrevamp_04.ogg,Axe: critical hit
+1324862,flesh,retail+forever,sound/item/weapons/axe2h/2h_axe_hitflesh_crit_combatrevamp_05.ogg,Axe: critical hit
+567668,flesh,retail+forever,sound/item/weapons/axe2h/m2haxehitfleshcrit.ogg,Axe: critical hit
+1393775,flesh,retail+forever,sound/item/weapons/axe2h/npc/2h_axe_npc_crithit_flesh_01.ogg,Axe: critical hit
+1393776,flesh,retail+forever,sound/item/weapons/axe2h/npc/2h_axe_npc_crithit_flesh_02.ogg,Axe: critical hit
+1393777,flesh,retail+forever,sound/item/weapons/axe2h/npc/2h_axe_npc_crithit_flesh_03.ogg,Axe: critical hit
+567621,flesh,retail+forever,sound/item/weapons/axe1h/m1haxehitflesh1a.ogg,Axe: hit
+567620,flesh,retail+forever,sound/item/weapons/axe1h/m1haxehitflesh1b.ogg,Axe: hit
+567632,flesh,retail+forever,sound/item/weapons/axe1h/m1haxehitflesh1c.ogg,Axe: hit
+1324848,flesh,retail+forever,sound/item/weapons/axe2h/2h_axe_hitflesh_combatrevamp_01.ogg,Axe: hit
+1324849,flesh,retail+forever,sound/item/weapons/axe2h/2h_axe_hitflesh_combatrevamp_02.ogg,Axe: hit
+1324850,flesh,retail+forever,sound/item/weapons/axe2h/2h_axe_hitflesh_combatrevamp_03.ogg,Axe: hit
+1324851,flesh,retail+forever,sound/item/weapons/axe2h/2h_axe_hitflesh_combatrevamp_04.ogg,Axe: hit
+1324852,flesh,retail+forever,sound/item/weapons/axe2h/2h_axe_hitflesh_combatrevamp_05.ogg,Axe: hit
+1324853,flesh,retail+forever,sound/item/weapons/axe2h/2h_axe_hitflesh_combatrevamp_06.ogg,Axe: hit
+1324854,flesh,retail+forever,sound/item/weapons/axe2h/2h_axe_hitflesh_combatrevamp_07.ogg,Axe: hit
+1324855,flesh,retail+forever,sound/item/weapons/axe2h/2h_axe_hitflesh_combatrevamp_08.ogg,Axe: hit
+1324856,flesh,retail+forever,sound/item/weapons/axe2h/2h_axe_hitflesh_combatrevamp_09.ogg,Axe: hit
+1324857,flesh,retail+forever,sound/item/weapons/axe2h/2h_axe_hitflesh_combatrevamp_10.ogg,Axe: hit
+567661,flesh,retail+forever,sound/item/weapons/axe2h/m2haxehitflesh1a.ogg,Axe: hit
+567651,flesh,retail+forever,sound/item/weapons/axe2h/m2haxehitflesh1b.ogg,Axe: hit
+567645,flesh,retail+forever,sound/item/weapons/axe2h/m2haxehitflesh1c.ogg,Axe: hit
+1393811,flesh,retail+forever,sound/item/weapons/axe2h/npc/2h_axe_npc_hit_flesh_01.ogg,Axe: hit
+1393812,flesh,retail+forever,sound/item/weapons/axe2h/npc/2h_axe_npc_hit_flesh_02.ogg,Axe: hit
+1393813,flesh,retail+forever,sound/item/weapons/axe2h/npc/2h_axe_npc_hit_flesh_03.ogg,Axe: hit
+1393814,flesh,retail+forever,sound/item/weapons/axe2h/npc/2h_axe_npc_hit_flesh_04.ogg,Axe: hit
+1393815,flesh,retail+forever,sound/item/weapons/axe2h/npc/2h_axe_npc_hit_flesh_05.ogg,Axe: hit
+1393816,flesh,retail+forever,sound/item/weapons/axe2h/npc/2h_axe_npc_hit_flesh_06.ogg,Axe: hit
+1393817,flesh,retail+forever,sound/item/weapons/axe2h/npc/2h_axe_npc_hit_flesh_07.ogg,Axe: hit
+569555,flesh,retail+forever,sound/spells/backstab_impact_chest.ogg,Backstab
+569273,flesh,retail+forever,sound/spells/backstab_impact_chestdru.ogg,Backstab
+1305792,flesh,retail+forever,sound/spells/spell_ro_backstab_cast_revamp_01.ogg,Backstab
+1305793,flesh,retail+forever,sound/spells/spell_ro_backstab_cast_revamp_02.ogg,Backstab
+1305794,flesh,retail+forever,sound/spells/spell_ro_backstab_cast_revamp_03.ogg,Backstab
+1305795,flesh,retail+forever,sound/spells/spell_ro_backstab_cast_revamp_04.ogg,Backstab
+1305796,flesh,retail+forever,sound/spells/spell_ro_backstab_cast_revamp_05.ogg,Backstab
+568686,flesh,retail+forever,sound/spells/bloodboil.ogg,Blood Boil
+1279147,flesh,retail,sound/spells/spell_dk_bloodboil_cast01.ogg,Blood Boil
+1279148,flesh,retail,sound/spells/spell_dk_bloodboil_cast02.ogg,Blood Boil
+1279149,flesh,retail,sound/spells/spell_dk_bloodboil_cast03.ogg,Blood Boil
+839695,flesh,retail+forever,sound/spells/fx_blood_impact01.ogg,Blood magic
+839697,flesh,retail+forever,sound/spells/fx_blood_impact02.ogg,Blood magic
+839699,flesh,retail+forever,sound/spells/fx_blood_impact03.ogg,Blood magic
+839701,flesh,retail+forever,sound/spells/fx_blood_impact04.ogg,Blood magic
+839703,flesh,retail+forever,sound/spells/fx_blood_impact05.ogg,Blood magic
+839705,flesh,retail+forever,sound/spells/fx_blood_impact06.ogg,Blood magic
+839707,flesh,retail+forever,sound/spells/fx_blood_impact07.ogg,Blood magic
+839709,flesh,retail+forever,sound/spells/fx_blood_impact08.ogg,Blood magic
+839711,flesh,retail+forever,sound/spells/fx_blood_impact09.ogg,Blood magic
+839713,flesh,retail+forever,sound/spells/fx_blood_impact10.ogg,Blood magic
+839715,flesh,retail,sound/spells/fx_blood_impact_heavy01.ogg,Blood magic
+839717,flesh,retail,sound/spells/fx_blood_impact_heavy02.ogg,Blood magic
+839719,flesh,retail,sound/spells/fx_blood_impact_heavy03.ogg,Blood magic
+839721,flesh,retail,sound/spells/fx_blood_impact_heavy04.ogg,Blood magic
+839723,flesh,retail,sound/spells/fx_blood_impact_heavy05.ogg,Blood magic
+1276017,flesh,retail,sound/spells/spell_wr_bloodthirst_revamp_cast_01.ogg,Bloodthirst
+1276018,flesh,retail,sound/spells/spell_wr_bloodthirst_revamp_cast_02.ogg,Bloodthirst
+1276019,flesh,retail,sound/spells/spell_wr_bloodthirst_revamp_cast_03.ogg,Bloodthirst
+1276020,flesh,retail,sound/spells/spell_wr_bloodthirst_revamp_cast_04.ogg,Bloodthirst
+1276021,flesh,retail+forever,sound/spells/spell_wr_bloodthirst_revamp_impact_01.ogg,Bloodthirst
+1276022,flesh,retail+forever,sound/spells/spell_wr_bloodthirst_revamp_impact_02.ogg,Bloodthirst
+1276023,flesh,retail+forever,sound/spells/spell_wr_bloodthirst_revamp_impact_03.ogg,Bloodthirst
+1276024,flesh,retail+forever,sound/spells/spell_wr_bloodthirst_revamp_impact_04.ogg,Bloodthirst
+567702,flesh,retail+forever,sound/item/weapons/dagger/1hdaggerhitfleshcriticala.ogg,Dagger: critical hit
+1282078,flesh,retail+forever,sound/item/weapons/dagger/dagger1h_crithit_flesh_01.ogg,Dagger: critical hit
+1282079,flesh,retail+forever,sound/item/weapons/dagger/dagger1h_crithit_flesh_02.ogg,Dagger: critical hit
+1282080,flesh,retail+forever,sound/item/weapons/dagger/dagger1h_crithit_flesh_03.ogg,Dagger: critical hit
+1282081,flesh,retail+forever,sound/item/weapons/dagger/dagger1h_crithit_flesh_04.ogg,Dagger: critical hit
+1282082,flesh,retail+forever,sound/item/weapons/dagger/dagger1h_crithit_flesh_05.ogg,Dagger: critical hit
+1394020,flesh,retail+forever,sound/item/weapons/dagger/npc/dagger1h_npc_crithit_flesh_01.ogg,Dagger: critical hit
+1394021,flesh,retail+forever,sound/item/weapons/dagger/npc/dagger1h_npc_crithit_flesh_02.ogg,Dagger: critical hit
+1394022,flesh,retail+forever,sound/item/weapons/dagger/npc/dagger1h_npc_crithit_flesh_03.ogg,Dagger: critical hit
+567711,flesh,retail+forever,sound/item/weapons/dagger/1hdaggerhitflesha.ogg,Dagger: hit
+567710,flesh,retail+forever,sound/item/weapons/dagger/1hdaggerhitfleshb.ogg,Dagger: hit
+567704,flesh,retail+forever,sound/item/weapons/dagger/1hdaggerhitfleshc.ogg,Dagger: hit
+1282083,flesh,retail+forever,sound/item/weapons/dagger/dagger1h_hit_flesh_01.ogg,Dagger: hit
+1282084,flesh,retail+forever,sound/item/weapons/dagger/dagger1h_hit_flesh_02.ogg,Dagger: hit
+1282085,flesh,retail+forever,sound/item/weapons/dagger/dagger1h_hit_flesh_03.ogg,Dagger: hit
+1282086,flesh,retail+forever,sound/item/weapons/dagger/dagger1h_hit_flesh_04.ogg,Dagger: hit
+1282087,flesh,retail+forever,sound/item/weapons/dagger/dagger1h_hit_flesh_05.ogg,Dagger: hit
+1282088,flesh,retail+forever,sound/item/weapons/dagger/dagger1h_hit_flesh_06.ogg,Dagger: hit
+1282089,flesh,retail+forever,sound/item/weapons/dagger/dagger1h_hit_flesh_07.ogg,Dagger: hit
+1282090,flesh,retail+forever,sound/item/weapons/dagger/dagger1h_hit_flesh_08.ogg,Dagger: hit
+1282091,flesh,retail+forever,sound/item/weapons/dagger/dagger1h_hit_flesh_09.ogg,Dagger: hit
+1282092,flesh,retail+forever,sound/item/weapons/dagger/dagger1h_hit_flesh_10.ogg,Dagger: hit
+1394063,flesh,retail+forever,sound/item/weapons/dagger/npc/dagger1h_npc_hit_flesh_01.ogg,Dagger: hit
+1394064,flesh,retail+forever,sound/item/weapons/dagger/npc/dagger1h_npc_hit_flesh_02.ogg,Dagger: hit
+1394065,flesh,retail+forever,sound/item/weapons/dagger/npc/dagger1h_npc_hit_flesh_03.ogg,Dagger: hit
+1394066,flesh,retail+forever,sound/item/weapons/dagger/npc/dagger1h_npc_hit_flesh_04.ogg,Dagger: hit
+1394067,flesh,retail+forever,sound/item/weapons/dagger/npc/dagger1h_npc_hit_flesh_05.ogg,Dagger: hit
+1394068,flesh,retail+forever,sound/item/weapons/dagger/npc/dagger1h_npc_hit_flesh_06.ogg,Dagger: hit
+1394069,flesh,retail+forever,sound/item/weapons/dagger/npc/dagger1h_npc_hit_flesh_07.ogg,Dagger: hit
+1334370,flesh,retail,sound/spells/spell_wr_deep_wounds_impact_01.ogg,Deep Wounds
+1334371,flesh,retail,sound/spells/spell_wr_deep_wounds_impact_02.ogg,Deep Wounds
+1334372,flesh,retail,sound/spells/spell_wr_deep_wounds_impact_03.ogg,Deep Wounds
+1334373,flesh,retail,sound/spells/spell_wr_deep_wounds_impact_04.ogg,Deep Wounds
+1334374,flesh,retail,sound/spells/spell_wr_deep_wounds_impact_05.ogg,Deep Wounds
+569420,flesh,retail+forever,sound/spells/disembowel_impact.ogg,Eviscerate
+569637,flesh,retail+forever,sound/spells/evisceratetarget.ogg,Eviscerate
+1311840,flesh,retail+forever,sound/spells/spell_ro_eviscerate_cast_revamp_01.ogg,Eviscerate
+1311841,flesh,retail+forever,sound/spells/spell_ro_eviscerate_cast_revamp_02.ogg,Eviscerate
+1311842,flesh,retail+forever,sound/spells/spell_ro_eviscerate_cast_revamp_03.ogg,Eviscerate
+1311843,flesh,retail+forever,sound/spells/spell_ro_eviscerate_cast_revamp_04.ogg,Eviscerate
+567983,flesh,retail+forever,sound/spells/executetarget.ogg,Execute
+1267923,flesh,retail,sound/spells/spell_wr_execute_revamp_cast_01.ogg,Execute
+1267924,flesh,retail,sound/spells/spell_wr_execute_revamp_cast_02.ogg,Execute
+1267925,flesh,retail,sound/spells/spell_wr_execute_revamp_cast_03.ogg,Execute
+1267926,flesh,retail+forever,sound/spells/spell_wr_execute_revamp_impact_01.ogg,Execute
+1267927,flesh,retail+forever,sound/spells/spell_wr_execute_revamp_impact_02.ogg,Execute
+1267928,flesh,retail+forever,sound/spells/spell_wr_execute_revamp_impact_03.ogg,Execute
+774378,flesh,retail+forever,sound/spells/fx_gibs_explode01.ogg,Gore: burst
+774380,flesh,retail+forever,sound/spells/fx_gibs_explode02.ogg,Gore: burst
+774382,flesh,retail+forever,sound/spells/fx_gibs_explode03.ogg,Gore: burst
+774384,flesh,retail+forever,sound/spells/fx_gibs_explode04.ogg,Gore: burst
+774386,flesh,retail+forever,sound/spells/fx_gibs_explode05.ogg,Gore: burst
+774388,flesh,retail+forever,sound/spells/fx_gibs_explode06.ogg,Gore: burst
+774390,flesh,retail+forever,sound/spells/fx_gibs_explode07.ogg,Gore: burst
+668959,flesh,retail+forever,sound/spells/fx_gibs_chunksquish01.ogg,Gore: squish
+668961,flesh,retail+forever,sound/spells/fx_gibs_chunksquish03.ogg,Gore: squish
+668963,flesh,retail+forever,sound/spells/fx_gibs_chunksquish05.ogg,Gore: squish
+668965,flesh,retail+forever,sound/spells/fx_gibs_chunksquish06.ogg,Gore: squish
+668967,flesh,retail+forever,sound/spells/fx_gibs_chunksquish07.ogg,Gore: squish
+668969,flesh,retail+forever,sound/spells/fx_gibs_chunksquish09.ogg,Gore: squish
+668971,flesh,retail+forever,sound/spells/fx_gibs_chunksquish10.ogg,Gore: squish
+668973,flesh,retail+forever,sound/spells/fx_gibs_chunksquish11.ogg,Gore: squish
+668975,flesh,retail+forever,sound/spells/fx_gibs_chunksquish12.ogg,Gore: squish
+668977,flesh,retail+forever,sound/spells/fx_gibs_chunksquish13.ogg,Gore: squish
+668979,flesh,retail+forever,sound/spells/fx_gibs_chunksquish14.ogg,Gore: squish
+668981,flesh,retail+forever,sound/spells/fx_gibs_chunksquish15.ogg,Gore: squish
+1449454,flesh,retail,sound/spells/spell_ro_af_goremawsbite_01.ogg,Goremaw's Bite
+1449455,flesh,retail,sound/spells/spell_ro_af_goremawsbite_02.ogg,Goremaw's Bite
+1449456,flesh,retail,sound/spells/spell_ro_af_goremawsbite_03.ogg,Goremaw's Bite
+568415,flesh,retail+forever,sound/spells/gougetarget.ogg,Gouge
+568116,flesh,retail+forever,sound/spells/lacerate_impact.ogg,Lacerate
+1302247,flesh,retail,sound/spells/spell_hu_laceration_cast01.ogg,Lacerate
+1302248,flesh,retail,sound/spells/spell_hu_laceration_cast02.ogg,Lacerate
+1302249,flesh,retail,sound/spells/spell_hu_laceration_cast03.ogg,Lacerate
+1260395,flesh,retail+forever,sound/item/weapons/mace1h/1h_macehit_mtl_flesh_crit_01.ogg,Mace: critical hit
+1260396,flesh,retail+forever,sound/item/weapons/mace1h/1h_macehit_mtl_flesh_crit_02.ogg,Mace: critical hit
+1260397,flesh,retail+forever,sound/item/weapons/mace1h/1h_macehit_mtl_flesh_crit_03.ogg,Mace: critical hit
+1260398,flesh,retail+forever,sound/item/weapons/mace1h/1h_macehit_mtl_flesh_crit_04.ogg,Mace: critical hit
+1260399,flesh,retail+forever,sound/item/weapons/mace1h/1h_macehit_mtl_flesh_crit_05.ogg,Mace: critical hit
+1260400,flesh,retail+forever,sound/item/weapons/mace1h/1h_macehit_mtl_flesh_crit_06.ogg,Mace: critical hit
+567724,flesh,retail+forever,sound/item/weapons/mace1h/1hmacehitfleshcrit.ogg,Mace: critical hit
+1393692,flesh,retail+forever,sound/item/weapons/mace1h/npc/1h_mace_npc_crithit_flesh_01.ogg,Mace: critical hit
+1393693,flesh,retail+forever,sound/item/weapons/mace1h/npc/1h_mace_npc_crithit_flesh_02.ogg,Mace: critical hit
+1393694,flesh,retail+forever,sound/item/weapons/mace1h/npc/1h_mace_npc_crithit_flesh_03.ogg,Mace: critical hit
+567778,flesh,retail+forever,sound/item/weapons/mace1hmetal/1hmacemetalhitfleshcrit.ogg,Mace: critical hit
+1260531,flesh,retail+forever,sound/item/weapons/mace2h/2h_macehit_mtl_flesh_crit_01.ogg,Mace: critical hit
+1260532,flesh,retail+forever,sound/item/weapons/mace2h/2h_macehit_mtl_flesh_crit_02.ogg,Mace: critical hit
+1260533,flesh,retail+forever,sound/item/weapons/mace2h/2h_macehit_mtl_flesh_crit_03.ogg,Mace: critical hit
+1260534,flesh,retail+forever,sound/item/weapons/mace2h/2h_macehit_mtl_flesh_crit_04.ogg,Mace: critical hit
+1260535,flesh,retail+forever,sound/item/weapons/mace2h/2h_macehit_mtl_flesh_crit_05.ogg,Mace: critical hit
+567787,flesh,retail+forever,sound/item/weapons/mace2h/2hmacehitfleshcrit.ogg,Mace: critical hit
+1393858,flesh,retail+forever,sound/item/weapons/mace2h/npc/2h_mace_npc_crithit_flesh_01.ogg,Mace: critical hit
+1393859,flesh,retail+forever,sound/item/weapons/mace2h/npc/2h_mace_npc_crithit_flesh_02.ogg,Mace: critical hit
+1393860,flesh,retail+forever,sound/item/weapons/mace2h/npc/2h_mace_npc_crithit_flesh_03.ogg,Mace: critical hit
+567814,flesh,retail+forever,sound/item/weapons/mace2hmetal/2hmacemetalhitfleshcrit.ogg,Mace: critical hit
+1260386,flesh,retail+forever,sound/item/weapons/mace1h/1h_macehit_mtl_flesh_01.ogg,Mace: hit
+1260387,flesh,retail+forever,sound/item/weapons/mace1h/1h_macehit_mtl_flesh_02.ogg,Mace: hit
+1260388,flesh,retail+forever,sound/item/weapons/mace1h/1h_macehit_mtl_flesh_03.ogg,Mace: hit
+1260389,flesh,retail+forever,sound/item/weapons/mace1h/1h_macehit_mtl_flesh_04.ogg,Mace: hit
+1260390,flesh,retail+forever,sound/item/weapons/mace1h/1h_macehit_mtl_flesh_05.ogg,Mace: hit
+1260391,flesh,retail+forever,sound/item/weapons/mace1h/1h_macehit_mtl_flesh_06.ogg,Mace: hit
+1260392,flesh,retail+forever,sound/item/weapons/mace1h/1h_macehit_mtl_flesh_07.ogg,Mace: hit
+1260393,flesh,retail+forever,sound/item/weapons/mace1h/1h_macehit_mtl_flesh_08.ogg,Mace: hit
+1260394,flesh,retail+forever,sound/item/weapons/mace1h/1h_macehit_mtl_flesh_09.ogg,Mace: hit
+567750,flesh,retail+forever,sound/item/weapons/mace1h/1hmacehitflesh1a.ogg,Mace: hit
+567741,flesh,retail+forever,sound/item/weapons/mace1h/1hmacehitflesh1b.ogg,Mace: hit
+567738,flesh,retail+forever,sound/item/weapons/mace1h/1hmacehitflesh1c.ogg,Mace: hit
+1393727,flesh,retail+forever,sound/item/weapons/mace1h/npc/1h_mace_npc_hit_flesh_01.ogg,Mace: hit
+1393728,flesh,retail+forever,sound/item/weapons/mace1h/npc/1h_mace_npc_hit_flesh_02.ogg,Mace: hit
+1393729,flesh,retail+forever,sound/item/weapons/mace1h/npc/1h_mace_npc_hit_flesh_03.ogg,Mace: hit
+1393730,flesh,retail+forever,sound/item/weapons/mace1h/npc/1h_mace_npc_hit_flesh_04.ogg,Mace: hit
+1393731,flesh,retail+forever,sound/item/weapons/mace1h/npc/1h_mace_npc_hit_flesh_05.ogg,Mace: hit
+1393732,flesh,retail+forever,sound/item/weapons/mace1h/npc/1h_mace_npc_hit_flesh_06.ogg,Mace: hit
+567776,flesh,retail+forever,sound/item/weapons/mace1hmetal/1hmacemetalhitflesh1a.ogg,Mace: hit
+567753,flesh,retail+forever,sound/item/weapons/mace1hmetal/1hmacemetalhitflesh1b.ogg,Mace: hit
+567760,flesh,retail+forever,sound/item/weapons/mace1hmetal/1hmacemetalhitflesh1c.ogg,Mace: hit
+1260521,flesh,retail+forever,sound/item/weapons/mace2h/2h_macehit_mtl_flesh_01.ogg,Mace: hit
+1260522,flesh,retail+forever,sound/item/weapons/mace2h/2h_macehit_mtl_flesh_02.ogg,Mace: hit
+1260523,flesh,retail+forever,sound/item/weapons/mace2h/2h_macehit_mtl_flesh_03.ogg,Mace: hit
+1260524,flesh,retail+forever,sound/item/weapons/mace2h/2h_macehit_mtl_flesh_04.ogg,Mace: hit
+1260525,flesh,retail+forever,sound/item/weapons/mace2h/2h_macehit_mtl_flesh_05.ogg,Mace: hit
+1260526,flesh,retail+forever,sound/item/weapons/mace2h/2h_macehit_mtl_flesh_06.ogg,Mace: hit
+1260527,flesh,retail+forever,sound/item/weapons/mace2h/2h_macehit_mtl_flesh_07.ogg,Mace: hit
+1260528,flesh,retail+forever,sound/item/weapons/mace2h/2h_macehit_mtl_flesh_08.ogg,Mace: hit
+1260529,flesh,retail+forever,sound/item/weapons/mace2h/2h_macehit_mtl_flesh_09.ogg,Mace: hit
+1260530,flesh,retail+forever,sound/item/weapons/mace2h/2h_macehit_mtl_flesh_10.ogg,Mace: hit
+567788,flesh,retail+forever,sound/item/weapons/mace2h/2hmacehitflesh1a.ogg,Mace: hit
+567803,flesh,retail+forever,sound/item/weapons/mace2h/2hmacehitflesh1b.ogg,Mace: hit
+567801,flesh,retail+forever,sound/item/weapons/mace2h/2hmacehitflesh1c.ogg,Mace: hit
+1393893,flesh,retail+forever,sound/item/weapons/mace2h/npc/2h_mace_npc_hit_flesh_01.ogg,Mace: hit
+1393894,flesh,retail+forever,sound/item/weapons/mace2h/npc/2h_mace_npc_hit_flesh_02.ogg,Mace: hit
+1393895,flesh,retail+forever,sound/item/weapons/mace2h/npc/2h_mace_npc_hit_flesh_03.ogg,Mace: hit
+1393896,flesh,retail+forever,sound/item/weapons/mace2h/npc/2h_mace_npc_hit_flesh_04.ogg,Mace: hit
+1393897,flesh,retail+forever,sound/item/weapons/mace2h/npc/2h_mace_npc_hit_flesh_05.ogg,Mace: hit
+1393898,flesh,retail+forever,sound/item/weapons/mace2h/npc/2h_mace_npc_hit_flesh_06.ogg,Mace: hit
+1393899,flesh,retail+forever,sound/item/weapons/mace2h/npc/2h_mace_npc_hit_flesh_07.ogg,Mace: hit
+567833,flesh,retail+forever,sound/item/weapons/mace2hmetal/2hmacemetalhitflesh1a.ogg,Mace: hit
+567831,flesh,retail+forever,sound/item/weapons/mace2hmetal/2hmacemetalhitflesh1b.ogg,Mace: hit
+567808,flesh,retail+forever,sound/item/weapons/mace2hmetal/2hmacemetalhitflesh1c.ogg,Mace: hit
+569396,flesh,retail+forever,sound/spells/maimimpact.ogg,Maim
+3199387,flesh,retail,sound/spells/spell_dr_maim_revamp_cast.ogg,Maim
+3055174,flesh,forever,sound/spells/spell_dr_maim_revamp_cast_01.ogg,Maim
+3055173,flesh,forever,sound/spells/spell_dr_maim_revamp_cast_02.ogg,Maim
+3055172,flesh,forever,sound/spells/spell_dr_maim_revamp_cast_03.ogg,Maim
+3055171,flesh,forever,sound/spells/spell_dr_maim_revamp_cast_04.ogg,Maim
+1366235,flesh,retail,sound/spells/spell_dr_maim_revamp_impact01.ogg,Maim
+3055175,flesh,retail,sound/spells/spell_dr_maim_revamp_impact_02.ogg,Maim
+3055176,flesh,retail,sound/spells/spell_dr_maim_revamp_impact_03.ogg,Maim
+569315,flesh,retail+forever,sound/spells/mangle_impact.ogg,Mangle
+1093783,flesh,retail+forever,sound/spells/spell_wr_mortal_strike_44_01.ogg,Mortal Strike
+1093784,flesh,retail+forever,sound/spells/spell_wr_mortal_strike_44_02.ogg,Mortal Strike
+1093785,flesh,retail+forever,sound/spells/spell_wr_mortal_strike_44_03.ogg,Mortal Strike
+1093786,flesh,retail+forever,sound/spells/spell_wr_mortal_strike_44_04.ogg,Mortal Strike
+1093787,flesh,retail+forever,sound/spells/spell_wr_mortal_strike_44_05.ogg,Mortal Strike
+1267929,flesh,retail+forever,sound/spells/spell_wr_mortalstrike_revamp_cast_01.ogg,Mortal Strike
+1267930,flesh,retail+forever,sound/spells/spell_wr_mortalstrike_revamp_cast_02.ogg,Mortal Strike
+1267931,flesh,retail+forever,sound/spells/spell_wr_mortalstrike_revamp_cast_03.ogg,Mortal Strike
+1267932,flesh,retail+forever,sound/spells/spell_wr_mortalstrike_revamp_cast_04.ogg,Mortal Strike
+1267933,flesh,retail+forever,sound/spells/spell_wr_mortalstrike_revamp_cast_05.ogg,Mortal Strike
+568080,flesh,retail+forever,sound/spells/mutilate_impact_chest.ogg,Mutilate
+1302591,flesh,retail+forever,sound/spells/spell_ro_mutilate_cast_01.ogg,Mutilate
+1302592,flesh,retail+forever,sound/spells/spell_ro_mutilate_cast_02.ogg,Mutilate
+1302593,flesh,retail+forever,sound/spells/spell_ro_mutilate_cast_03.ogg,Mutilate
+1302594,flesh,retail+forever,sound/spells/spell_ro_mutilate_cast_04.ogg,Mutilate
+1301172,flesh,retail+forever,sound/spells/spell_ro_mutilate_impact_01.ogg,Mutilate
+1301173,flesh,retail+forever,sound/spells/spell_ro_mutilate_impact_02.ogg,Mutilate
+1301174,flesh,retail+forever,sound/spells/spell_ro_mutilate_impact_03.ogg,Mutilate
+1301175,flesh,retail+forever,sound/spells/spell_ro_mutilate_impact_04.ogg,Mutilate
+1301176,flesh,retail+forever,sound/spells/spell_ro_mutilate_impact_05.ogg,Mutilate
+1325388,flesh,retail+forever,sound/spells/spell_dr_rake01.ogg,Rake
+1325389,flesh,retail+forever,sound/spells/spell_dr_rake02.ogg,Rake
+1325390,flesh,retail+forever,sound/spells/spell_dr_rake03.ogg,Rake
+1325391,flesh,retail+forever,sound/spells/spell_dr_rake04.ogg,Rake
+1325392,flesh,retail+forever,sound/spells/spell_dr_rake05.ogg,Rake
+3083955,flesh,retail+forever,sound/spells/spell_dr_rake_revamp_cast_04.ogg,Rake
+3150669,flesh,retail+forever,sound/spells/spell_dr_rake_revamp_cast_05.ogg,Rake
+3150670,flesh,retail+forever,sound/spells/spell_dr_rake_revamp_cast_06.ogg,Rake
+3083956,flesh,retail+forever,sound/spells/spell_dr_rake_revamp_impact_01.ogg,Rake
+3150673,flesh,retail+forever,sound/spells/spell_dr_rake_revamp_impact_02.ogg,Rake
+3150674,flesh,retail+forever,sound/spells/spell_dr_rake_revamp_impact_03.ogg,Rake
+568003,flesh,retail+forever,sound/spells/rendtarget.ogg,Rend
+1325380,flesh,retail+forever,sound/spells/spell_dr_clawshreds_rip01.ogg,Rip
+1325381,flesh,retail+forever,sound/spells/spell_dr_clawshreds_rip02.ogg,Rip
+1325382,flesh,retail+forever,sound/spells/spell_dr_clawshreds_rip03.ogg,Rip
+3152488,flesh,retail,sound/spells/spell_dr_rip_revamp_cast.ogg,Rip
+3152489,flesh,retail+forever,sound/spells/spell_dr_rip_revamp_impact.ogg,Rip
+3089565,flesh,retail,sound/spells/spell_dr_shred_revamp_cast_combo_00.ogg,Shred
+3089566,flesh,retail,sound/spells/spell_dr_shred_revamp_cast_combo_01.ogg,Shred
+3089567,flesh,retail,sound/spells/spell_dr_shred_revamp_cast_combo_02.ogg,Shred
+3089568,flesh,retail,sound/spells/spell_dr_shred_revamp_cast_combo_03.ogg,Shred
+3089569,flesh,retail,sound/spells/spell_dr_shred_revamp_cast_combo_04.ogg,Shred
+3089570,flesh,retail+forever,sound/spells/spell_dr_shred_revamp_dmgsweetener_combo_00.ogg,Shred
+3089571,flesh,retail+forever,sound/spells/spell_dr_shred_revamp_dmgsweetener_combo_01.ogg,Shred
+3089572,flesh,retail+forever,sound/spells/spell_dr_shred_revamp_dmgsweetener_combo_02.ogg,Shred
+3089573,flesh,retail+forever,sound/spells/spell_dr_shred_revamp_dmgsweetener_combo_03.ogg,Shred
+3089574,flesh,retail+forever,sound/spells/spell_dr_shred_revamp_dmgsweetener_combo_04.ogg,Shred
+3089575,flesh,retail+forever,sound/spells/spell_dr_shred_revamp_impact_combo_00.ogg,Shred
+3089576,flesh,retail+forever,sound/spells/spell_dr_shred_revamp_impact_combo_01.ogg,Shred
+3089577,flesh,retail+forever,sound/spells/spell_dr_shred_revamp_impact_combo_02.ogg,Shred
+3089578,flesh,retail+forever,sound/spells/spell_dr_shred_revamp_impact_combo_03.ogg,Shred
+3089579,flesh,retail+forever,sound/spells/spell_dr_shred_revamp_impact_combo_04.ogg,Shred
+1394101,flesh,retail+forever,sound/item/weapons/staff/npc/staff_metal_npc_crithit_flesh_01.ogg,Staff: critical hit
+1394102,flesh,retail+forever,sound/item/weapons/staff/npc/staff_metal_npc_crithit_flesh_02.ogg,Staff: critical hit
+1394103,flesh,retail+forever,sound/item/weapons/staff/npc/staff_metal_npc_crithit_flesh_03.ogg,Staff: critical hit
+1394182,flesh,retail+forever,sound/item/weapons/staff/npc/staff_wood_npc_crithit_flesh_01.ogg,Staff: critical hit
+1394183,flesh,retail+forever,sound/item/weapons/staff/npc/staff_wood_npc_crithit_flesh_02.ogg,Staff: critical hit
+1394184,flesh,retail+forever,sound/item/weapons/staff/npc/staff_wood_npc_crithit_flesh_03.ogg,Staff: critical hit
+1357094,flesh,retail+forever,sound/item/weapons/staff/staff_metal_hit_flesh_crit_01.ogg,Staff: critical hit
+1357095,flesh,retail+forever,sound/item/weapons/staff/staff_metal_hit_flesh_crit_02.ogg,Staff: critical hit
+1357096,flesh,retail+forever,sound/item/weapons/staff/staff_metal_hit_flesh_crit_03.ogg,Staff: critical hit
+1357097,flesh,retail+forever,sound/item/weapons/staff/staff_metal_hit_flesh_crit_04.ogg,Staff: critical hit
+1357098,flesh,retail+forever,sound/item/weapons/staff/staff_metal_hit_flesh_crit_05.ogg,Staff: critical hit
+1357099,flesh,retail+forever,sound/item/weapons/staff/staff_metal_hit_flesh_crit_06.ogg,Staff: critical hit
+1357100,flesh,retail+forever,sound/item/weapons/staff/staff_metal_hit_flesh_crit_07.ogg,Staff: critical hit
+1357101,flesh,retail+forever,sound/item/weapons/staff/staff_metal_hit_flesh_crit_08.ogg,Staff: critical hit
+1357102,flesh,retail+forever,sound/item/weapons/staff/staff_metal_hit_flesh_crit_09.ogg,Staff: critical hit
+1357103,flesh,retail+forever,sound/item/weapons/staff/staff_metal_hit_flesh_crit_10.ogg,Staff: critical hit
+1357238,flesh,retail+forever,sound/item/weapons/staff/staff_wood_hit_flesh_crit_01.ogg,Staff: critical hit
+1357239,flesh,retail+forever,sound/item/weapons/staff/staff_wood_hit_flesh_crit_02.ogg,Staff: critical hit
+1357240,flesh,retail+forever,sound/item/weapons/staff/staff_wood_hit_flesh_crit_03.ogg,Staff: critical hit
+1357241,flesh,retail+forever,sound/item/weapons/staff/staff_wood_hit_flesh_crit_04.ogg,Staff: critical hit
+1357242,flesh,retail+forever,sound/item/weapons/staff/staff_wood_hit_flesh_crit_05.ogg,Staff: critical hit
+1357243,flesh,retail+forever,sound/item/weapons/staff/staff_wood_hit_flesh_crit_06.ogg,Staff: critical hit
+1357244,flesh,retail+forever,sound/item/weapons/staff/staff_wood_hit_flesh_crit_07.ogg,Staff: critical hit
+1357245,flesh,retail+forever,sound/item/weapons/staff/staff_wood_hit_flesh_crit_08.ogg,Staff: critical hit
+1357246,flesh,retail+forever,sound/item/weapons/staff/staff_wood_hit_flesh_crit_09.ogg,Staff: critical hit
+1357247,flesh,retail+forever,sound/item/weapons/staff/staff_wood_hit_flesh_crit_10.ogg,Staff: critical hit
+1394127,flesh,retail+forever,sound/item/weapons/staff/npc/staff_metal_npc_hit_flesh_01.ogg,Staff: hit
+1394128,flesh,retail+forever,sound/item/weapons/staff/npc/staff_metal_npc_hit_flesh_02.ogg,Staff: hit
+1394129,flesh,retail+forever,sound/item/weapons/staff/npc/staff_metal_npc_hit_flesh_03.ogg,Staff: hit
+1394130,flesh,retail+forever,sound/item/weapons/staff/npc/staff_metal_npc_hit_flesh_04.ogg,Staff: hit
+1394131,flesh,retail+forever,sound/item/weapons/staff/npc/staff_metal_npc_hit_flesh_05.ogg,Staff: hit
+1394132,flesh,retail+forever,sound/item/weapons/staff/npc/staff_metal_npc_hit_flesh_06.ogg,Staff: hit
+1394133,flesh,retail+forever,sound/item/weapons/staff/npc/staff_metal_npc_hit_flesh_07.ogg,Staff: hit
+1394207,flesh,retail+forever,sound/item/weapons/staff/npc/staff_wood_npc_hit_flesh_01.ogg,Staff: hit
+1394208,flesh,retail+forever,sound/item/weapons/staff/npc/staff_wood_npc_hit_flesh_02.ogg,Staff: hit
+1394209,flesh,retail+forever,sound/item/weapons/staff/npc/staff_wood_npc_hit_flesh_03.ogg,Staff: hit
+1394210,flesh,retail+forever,sound/item/weapons/staff/npc/staff_wood_npc_hit_flesh_04.ogg,Staff: hit
+1394211,flesh,retail+forever,sound/item/weapons/staff/npc/staff_wood_npc_hit_flesh_05.ogg,Staff: hit
+1394212,flesh,retail+forever,sound/item/weapons/staff/npc/staff_wood_npc_hit_flesh_06.ogg,Staff: hit
+1357104,flesh,retail+forever,sound/item/weapons/staff/staff_metal_hit_flesh_normal_01.ogg,Staff: hit
+1357105,flesh,retail+forever,sound/item/weapons/staff/staff_metal_hit_flesh_normal_02.ogg,Staff: hit
+1357106,flesh,retail+forever,sound/item/weapons/staff/staff_metal_hit_flesh_normal_03.ogg,Staff: hit
+1357107,flesh,retail+forever,sound/item/weapons/staff/staff_metal_hit_flesh_normal_04.ogg,Staff: hit
+1357108,flesh,retail+forever,sound/item/weapons/staff/staff_metal_hit_flesh_normal_05.ogg,Staff: hit
+1357109,flesh,retail+forever,sound/item/weapons/staff/staff_metal_hit_flesh_normal_06.ogg,Staff: hit
+1357110,flesh,retail+forever,sound/item/weapons/staff/staff_metal_hit_flesh_normal_07.ogg,Staff: hit
+1357111,flesh,retail+forever,sound/item/weapons/staff/staff_metal_hit_flesh_normal_08.ogg,Staff: hit
+1357112,flesh,retail+forever,sound/item/weapons/staff/staff_metal_hit_flesh_normal_09.ogg,Staff: hit
+1357113,flesh,retail+forever,sound/item/weapons/staff/staff_metal_hit_flesh_normal_10.ogg,Staff: hit
+1357248,flesh,retail+forever,sound/item/weapons/staff/staff_wood_hit_flesh_normal_01.ogg,Staff: hit
+1357249,flesh,retail+forever,sound/item/weapons/staff/staff_wood_hit_flesh_normal_02.ogg,Staff: hit
+1357250,flesh,retail+forever,sound/item/weapons/staff/staff_wood_hit_flesh_normal_03.ogg,Staff: hit
+1357251,flesh,retail+forever,sound/item/weapons/staff/staff_wood_hit_flesh_normal_04.ogg,Staff: hit
+1357252,flesh,retail+forever,sound/item/weapons/staff/staff_wood_hit_flesh_normal_05.ogg,Staff: hit
+1357253,flesh,retail+forever,sound/item/weapons/staff/staff_wood_hit_flesh_normal_06.ogg,Staff: hit
+1357254,flesh,retail+forever,sound/item/weapons/staff/staff_wood_hit_flesh_normal_07.ogg,Staff: hit
+1357255,flesh,retail+forever,sound/item/weapons/staff/staff_wood_hit_flesh_normal_08.ogg,Staff: hit
+1357256,flesh,retail+forever,sound/item/weapons/staff/staff_wood_hit_flesh_normal_09.ogg,Staff: hit
+1357257,flesh,retail+forever,sound/item/weapons/staff/staff_wood_hit_flesh_normal_10.ogg,Staff: hit
+568398,flesh,retail+forever,sound/spells/swipe.ogg,Swipe
+1247529,flesh,retail+forever,sound/item/weapons/sword1h/1h_sword_crithit_flesh_01.ogg,Sword: critical hit
+1247530,flesh,retail+forever,sound/item/weapons/sword1h/1h_sword_crithit_flesh_02.ogg,Sword: critical hit
+1247531,flesh,retail+forever,sound/item/weapons/sword1h/1h_sword_crithit_flesh_03.ogg,Sword: critical hit
+1247532,flesh,retail+forever,sound/item/weapons/sword1h/1h_sword_crithit_flesh_04.ogg,Sword: critical hit
+1247533,flesh,retail+forever,sound/item/weapons/sword1h/1h_sword_crithit_flesh_05.ogg,Sword: critical hit
+567878,flesh,retail+forever,sound/item/weapons/sword1h/m1hswordhitfleshcrit.ogg,Sword: critical hit
+1415105,flesh,retail+forever,sound/item/weapons/sword1h/npc/1h_sword_npc_crithit_flesh_01.ogg,Sword: critical hit
+1415106,flesh,retail+forever,sound/item/weapons/sword1h/npc/1h_sword_npc_crithit_flesh_02.ogg,Sword: critical hit
+1415107,flesh,retail+forever,sound/item/weapons/sword1h/npc/1h_sword_npc_crithit_flesh_03.ogg,Sword: critical hit
+1415108,flesh,retail+forever,sound/item/weapons/sword1h/npc/1h_sword_npc_crithit_flesh_04.ogg,Sword: critical hit
+1415109,flesh,retail+forever,sound/item/weapons/sword1h/npc/1h_sword_npc_crithit_flesh_05.ogg,Sword: critical hit
+1240622,flesh,retail+forever,sound/item/weapons/sword2h/2h_sword_crithit_flesh_01.ogg,Sword: critical hit
+1240623,flesh,retail+forever,sound/item/weapons/sword2h/2h_sword_crithit_flesh_02.ogg,Sword: critical hit
+1240624,flesh,retail+forever,sound/item/weapons/sword2h/2h_sword_crithit_flesh_03.ogg,Sword: critical hit
+1240625,flesh,retail+forever,sound/item/weapons/sword2h/2h_sword_crithit_flesh_04.ogg,Sword: critical hit
+1240626,flesh,retail+forever,sound/item/weapons/sword2h/2h_sword_crithit_flesh_05.ogg,Sword: critical hit
+567894,flesh,retail+forever,sound/item/weapons/sword2h/m2hswordhitfleshcrit.ogg,Sword: critical hit
+1393940,flesh,retail+forever,sound/item/weapons/sword2h/npc/2h_sword_npc_crithit_flesh_01.ogg,Sword: critical hit
+1393941,flesh,retail+forever,sound/item/weapons/sword2h/npc/2h_sword_npc_crithit_flesh_02.ogg,Sword: critical hit
+1393942,flesh,retail+forever,sound/item/weapons/sword2h/npc/2h_sword_npc_crithit_flesh_03.ogg,Sword: critical hit
+1099814,flesh,retail,sound/item/weapons/sword2h/sword2h_hitarmorfleshcrit_44_01.ogg,Sword: critical hit
+1247339,flesh,retail+forever,sound/item/weapons/sword1h/1h_sword_hit_flesh_01.ogg,Sword: hit
+1247340,flesh,retail+forever,sound/item/weapons/sword1h/1h_sword_hit_flesh_02.ogg,Sword: hit
+1247341,flesh,retail+forever,sound/item/weapons/sword1h/1h_sword_hit_flesh_03.ogg,Sword: hit
+1247342,flesh,retail+forever,sound/item/weapons/sword1h/1h_sword_hit_flesh_04.ogg,Sword: hit
+1247343,flesh,retail+forever,sound/item/weapons/sword1h/1h_sword_hit_flesh_05.ogg,Sword: hit
+1247344,flesh,retail+forever,sound/item/weapons/sword1h/1h_sword_hit_flesh_06.ogg,Sword: hit
+1247345,flesh,retail+forever,sound/item/weapons/sword1h/1h_sword_hit_flesh_07.ogg,Sword: hit
+1247346,flesh,retail+forever,sound/item/weapons/sword1h/1h_sword_hit_flesh_08.ogg,Sword: hit
+1247347,flesh,retail+forever,sound/item/weapons/sword1h/1h_sword_hit_flesh_09.ogg,Sword: hit
+1247348,flesh,retail+forever,sound/item/weapons/sword1h/1h_sword_hit_flesh_10.ogg,Sword: hit
+567880,flesh,retail+forever,sound/item/weapons/sword1h/m1hswordhitflesh1a.ogg,Sword: hit
+567881,flesh,retail+forever,sound/item/weapons/sword1h/m1hswordhitflesh1b.ogg,Sword: hit
+567883,flesh,retail+forever,sound/item/weapons/sword1h/m1hswordhitflesh1c.ogg,Sword: hit
+1415144,flesh,retail+forever,sound/item/weapons/sword1h/npc/1h_sword_npc_hit_flesh_01.ogg,Sword: hit
+1415145,flesh,retail+forever,sound/item/weapons/sword1h/npc/1h_sword_npc_hit_flesh_02.ogg,Sword: hit
+1415146,flesh,retail+forever,sound/item/weapons/sword1h/npc/1h_sword_npc_hit_flesh_03.ogg,Sword: hit
+1415147,flesh,retail+forever,sound/item/weapons/sword1h/npc/1h_sword_npc_hit_flesh_04.ogg,Sword: hit
+1415148,flesh,retail+forever,sound/item/weapons/sword1h/npc/1h_sword_npc_hit_flesh_05.ogg,Sword: hit
+1415149,flesh,retail+forever,sound/item/weapons/sword1h/npc/1h_sword_npc_hit_flesh_06.ogg,Sword: hit
+1415150,flesh,retail+forever,sound/item/weapons/sword1h/npc/1h_sword_npc_hit_flesh_07.ogg,Sword: hit
+1415151,flesh,retail+forever,sound/item/weapons/sword1h/npc/1h_sword_npc_hit_flesh_08.ogg,Sword: hit
+1415152,flesh,retail+forever,sound/item/weapons/sword1h/npc/1h_sword_npc_hit_flesh_09.ogg,Sword: hit
+1415153,flesh,retail+forever,sound/item/weapons/sword1h/npc/1h_sword_npc_hit_flesh_10.ogg,Sword: hit
+1240627,flesh,retail+forever,sound/item/weapons/sword2h/2h_sword_hit_flesh_01.ogg,Sword: hit
+1240628,flesh,retail+forever,sound/item/weapons/sword2h/2h_sword_hit_flesh_02.ogg,Sword: hit
+1240629,flesh,retail+forever,sound/item/weapons/sword2h/2h_sword_hit_flesh_03.ogg,Sword: hit
+1240630,flesh,retail+forever,sound/item/weapons/sword2h/2h_sword_hit_flesh_04.ogg,Sword: hit
+1240631,flesh,retail+forever,sound/item/weapons/sword2h/2h_sword_hit_flesh_05.ogg,Sword: hit
+1240632,flesh,retail+forever,sound/item/weapons/sword2h/2h_sword_hit_flesh_06.ogg,Sword: hit
+1240633,flesh,retail+forever,sound/item/weapons/sword2h/2h_sword_hit_flesh_07.ogg,Sword: hit
+1240634,flesh,retail+forever,sound/item/weapons/sword2h/2h_sword_hit_flesh_08.ogg,Sword: hit
+1240635,flesh,retail+forever,sound/item/weapons/sword2h/2h_sword_hit_flesh_09.ogg,Sword: hit
+1240636,flesh,retail+forever,sound/item/weapons/sword2h/2h_sword_hit_flesh_10.ogg,Sword: hit
+567899,flesh,retail+forever,sound/item/weapons/sword2h/m2hswordhitflesh1a.ogg,Sword: hit
+567909,flesh,retail+forever,sound/item/weapons/sword2h/m2hswordhitflesh1b.ogg,Sword: hit
+567915,flesh,retail+forever,sound/item/weapons/sword2h/m2hswordhitflesh1c.ogg,Sword: hit
+1393977,flesh,retail+forever,sound/item/weapons/sword2h/npc/2h_sword_npc_hit_flesh_01.ogg,Sword: hit
+1393978,flesh,retail+forever,sound/item/weapons/sword2h/npc/2h_sword_npc_hit_flesh_02.ogg,Sword: hit
+1393979,flesh,retail+forever,sound/item/weapons/sword2h/npc/2h_sword_npc_hit_flesh_03.ogg,Sword: hit
+1393980,flesh,retail+forever,sound/item/weapons/sword2h/npc/2h_sword_npc_hit_flesh_04.ogg,Sword: hit
+1393981,flesh,retail+forever,sound/item/weapons/sword2h/npc/2h_sword_npc_hit_flesh_05.ogg,Sword: hit
+1393982,flesh,retail+forever,sound/item/weapons/sword2h/npc/2h_sword_npc_hit_flesh_06.ogg,Sword: hit
+1393983,flesh,retail+forever,sound/item/weapons/sword2h/npc/2h_sword_npc_hit_flesh_07.ogg,Sword: hit
+1099810,flesh,retail,sound/item/weapons/sword2h/sword2h_hitarmorflesh_44_01.ogg,Sword: hit
+1099811,flesh,retail,sound/item/weapons/sword2h/sword2h_hitarmorflesh_44_02.ogg,Sword: hit
+1099812,flesh,retail,sound/item/weapons/sword2h/sword2h_hitarmorflesh_44_03.ogg,Sword: hit
+1099813,flesh,retail,sound/item/weapons/sword2h/sword2h_hitarmorflesh_44_04.ogg,Sword: hit
+1325383,flesh,retail+forever,sound/spells/spell_dr_clawshreds_thrash01.ogg,Thrash
+1325384,flesh,retail+forever,sound/spells/spell_dr_clawshreds_thrash02.ogg,Thrash
+1325385,flesh,retail+forever,sound/spells/spell_dr_clawshreds_thrash03.ogg,Thrash
+1325386,flesh,retail+forever,sound/spells/spell_dr_clawshreds_thrash04.ogg,Thrash
+1325387,flesh,retail+forever,sound/spells/spell_dr_clawshreds_thrash05.ogg,Thrash
+1415022,flesh,retail+forever,sound/item/weapons/warglaives/npc/warglaives_npc_hit_flesh_crit_01.ogg,Warglaive: critical hit
+1415023,flesh,retail+forever,sound/item/weapons/warglaives/npc/warglaives_npc_hit_flesh_crit_02.ogg,Warglaive: critical hit
+1415024,flesh,retail+forever,sound/item/weapons/warglaives/npc/warglaives_npc_hit_flesh_crit_03.ogg,Warglaive: critical hit
+1341174,flesh,retail+forever,sound/item/weapons/warglaives/warglaives_hit_flesh_crit2_01.ogg,Warglaive: critical hit
+1341175,flesh,retail+forever,sound/item/weapons/warglaives/warglaives_hit_flesh_crit2_02.ogg,Warglaive: critical hit
+1341176,flesh,retail+forever,sound/item/weapons/warglaives/warglaives_hit_flesh_crit2_03.ogg,Warglaive: critical hit
+1341177,flesh,retail,sound/item/weapons/warglaives/warglaives_hit_flesh_crit2_04.ogg,Warglaive: critical hit
+1341178,flesh,retail,sound/item/weapons/warglaives/warglaives_hit_flesh_crit2_05.ogg,Warglaive: critical hit
+1341179,flesh,retail,sound/item/weapons/warglaives/warglaives_hit_flesh_crit2_06.ogg,Warglaive: critical hit
+1341180,flesh,retail,sound/item/weapons/warglaives/warglaives_hit_flesh_crit2_07.ogg,Warglaive: critical hit
+1341181,flesh,retail,sound/item/weapons/warglaives/warglaives_hit_flesh_crit2_08.ogg,Warglaive: critical hit
+1341169,flesh,retail,sound/item/weapons/warglaives/warglaives_hit_flesh_crit_01.ogg,Warglaive: critical hit
+1341170,flesh,retail,sound/item/weapons/warglaives/warglaives_hit_flesh_crit_02.ogg,Warglaive: critical hit
+1341171,flesh,retail+forever,sound/item/weapons/warglaives/warglaives_hit_flesh_crit_03.ogg,Warglaive: critical hit
+1341172,flesh,retail+forever,sound/item/weapons/warglaives/warglaives_hit_flesh_crit_04.ogg,Warglaive: critical hit
+1341173,flesh,retail,sound/item/weapons/warglaives/warglaives_hit_flesh_crit_05.ogg,Warglaive: critical hit
+1415015,flesh,retail+forever,sound/item/weapons/warglaives/npc/warglaives_npc_hit_flesh_01.ogg,Warglaive: hit
+1415016,flesh,retail+forever,sound/item/weapons/warglaives/npc/warglaives_npc_hit_flesh_02.ogg,Warglaive: hit
+1415017,flesh,retail+forever,sound/item/weapons/warglaives/npc/warglaives_npc_hit_flesh_03.ogg,Warglaive: hit
+1415018,flesh,retail+forever,sound/item/weapons/warglaives/npc/warglaives_npc_hit_flesh_04.ogg,Warglaive: hit
+1415019,flesh,retail+forever,sound/item/weapons/warglaives/npc/warglaives_npc_hit_flesh_05.ogg,Warglaive: hit
+1415020,flesh,retail+forever,sound/item/weapons/warglaives/npc/warglaives_npc_hit_flesh_06.ogg,Warglaive: hit
+1415021,flesh,retail+forever,sound/item/weapons/warglaives/npc/warglaives_npc_hit_flesh_07.ogg,Warglaive: hit
+1341182,flesh,retail+forever,sound/item/weapons/warglaives/warglaives_hit_flesh_normal_01.ogg,Warglaive: hit
+1341183,flesh,retail+forever,sound/item/weapons/warglaives/warglaives_hit_flesh_normal_02.ogg,Warglaive: hit
+1341184,flesh,retail+forever,sound/item/weapons/warglaives/warglaives_hit_flesh_normal_03.ogg,Warglaive: hit
+1341185,flesh,retail+forever,sound/item/weapons/warglaives/warglaives_hit_flesh_normal_04.ogg,Warglaive: hit
+1341186,flesh,retail+forever,sound/item/weapons/warglaives/warglaives_hit_flesh_normal_05.ogg,Warglaive: hit
+1341187,flesh,retail+forever,sound/item/weapons/warglaives/warglaives_hit_flesh_normal_06.ogg,Warglaive: hit
+1341188,flesh,retail+forever,sound/item/weapons/warglaives/warglaives_hit_flesh_normal_07.ogg,Warglaive: hit
+1341189,flesh,retail+forever,sound/item/weapons/warglaives/warglaives_hit_flesh_normal_08.ogg,Warglaive: hit
+1341190,flesh,retail+forever,sound/item/weapons/warglaives/warglaives_hit_flesh_normal_09.ogg,Warglaive: hit
+1341191,flesh,retail+forever,sound/item/weapons/warglaives/warglaives_hit_flesh_normal_10.ogg,Warglaive: hit
+1341192,flesh,retail+forever,sound/item/weapons/warglaives/warglaives_hit_flesh_normal_11.ogg,Warglaive: hit
+4629659,flesh,retail+forever,sound/creature/sabertooth/10.0_mon_sabertooth_impact_claw_slash_rip_01.ogg,Sabertooth: claw slash
+4629661,flesh,retail+forever,sound/creature/sabertooth/10.0_mon_sabertooth_impact_claw_slash_rip_02.ogg,Sabertooth: claw slash
+4629663,flesh,retail+forever,sound/creature/sabertooth/10.0_mon_sabertooth_impact_claw_slash_rip_03.ogg,Sabertooth: claw slash
+4629665,flesh,retail+forever,sound/creature/sabertooth/10.0_mon_sabertooth_impact_claw_slash_rip_04.ogg,Sabertooth: claw slash
+4629667,flesh,retail+forever,sound/creature/sabertooth/10.0_mon_sabertooth_impact_claw_slash_rip_05.ogg,Sabertooth: claw slash
+4629669,flesh,retail+forever,sound/creature/sabertooth/10.0_mon_sabertooth_impact_claw_slash_rip_06.ogg,Sabertooth: claw slash
+3083207,flesh,retail,sound/spells/spell_dr_brutalslash_revamp_cast_01.ogg,Brutal Slash
+3083208,flesh,retail,sound/spells/spell_dr_brutalslash_revamp_cast_02.ogg,Brutal Slash
+3083209,flesh,retail,sound/spells/spell_dr_brutalslash_revamp_cast_03.ogg,Brutal Slash
+1332475,flesh,retail+forever,sound/item/weapons/unarmed/unarmed_impacts_clawed01.ogg,Claws: hit
+1332476,flesh,retail+forever,sound/item/weapons/unarmed/unarmed_impacts_clawed02.ogg,Claws: hit
+1332477,flesh,retail+forever,sound/item/weapons/unarmed/unarmed_impacts_clawed03.ogg,Claws: hit
+1332478,flesh,retail+forever,sound/item/weapons/unarmed/unarmed_impacts_clawed04.ogg,Claws: hit
+1332479,flesh,retail+forever,sound/item/weapons/unarmed/unarmed_impacts_clawed05.ogg,Claws: hit
+1332480,flesh,retail+forever,sound/item/weapons/unarmed/unarmed_impacts_clawed06.ogg,Claws: hit
+1332481,flesh,retail+forever,sound/item/weapons/unarmed/unarmed_impacts_clawed07.ogg,Claws: hit
+3070589,flesh,retail+forever,sound/spells/spell_dr_catform_feralfrenzy_revamp.ogg,Feral Frenzy
+3151160,flesh,retail,sound/spell/ferociousbite_impact_oneshot_3151160.ogg,Ferocious Bite
+3151159,flesh,retail,sound/spells/spell_dr_ferociousbite_revamp_cast.ogg,Ferocious Bite
+568276,flesh,retail,sound/spells/spell_dr_mangle_cast_01.ogg,Mangle
+568838,flesh,retail,sound/spells/spell_dr_mangle_cast_02.ogg,Mangle
+569025,flesh,retail,sound/spells/spell_dr_mangle_cast_03.ogg,Mangle
+569709,flesh,retail,sound/spells/spell_dr_mangle_cast_04.ogg,Mangle
+568496,flesh,retail,sound/spells/spell_mangle_cast_01.ogg,Mangle
+568676,flesh,retail,sound/spells/spell_mangle_cast_02.ogg,Mangle
+568368,flesh,retail,sound/spells/spell_mangle_cast_03.ogg,Mangle
+568822,flesh,retail,sound/spells/spell_mangle_cast_04.ogg,Mangle
+569437,flesh,retail+forever,sound/spells/spell_dr_maul_impact_01.ogg,Maul
+568920,flesh,retail+forever,sound/spells/spell_dr_maul_impact_02.ogg,Maul
+568470,flesh,retail+forever,sound/spells/spell_dr_maul_impact_03.ogg,Maul
+568235,flesh,retail+forever,sound/spells/spell_dr_maul_impact_04.ogg,Maul
+568971,flesh,retail,sound/spells/spell_maul_impact_01.ogg,Maul
+569048,flesh,retail,sound/spells/spell_maul_impact_02.ogg,Maul
+569404,flesh,retail,sound/spells/spell_maul_impact_03.ogg,Maul
+568998,flesh,retail,sound/spells/spell_maul_impact_04.ogg,Maul
+568055,flesh,retail,sound/spells/druid_pounce.ogg,Pounce
+3308082,flesh,retail,sound/spells/spell_dr_primalwrath_revamp_cast_02.ogg,Primal Wrath
+3055198,flesh,retail+forever,sound/spells/spell_dr_swipe_revamp_cast_01.ogg,Swipe
+3055197,flesh,retail+forever,sound/spells/spell_dr_swipe_revamp_cast_02.ogg,Swipe
+3055196,flesh,retail+forever,sound/spells/spell_dr_swipe_revamp_cast_03.ogg,Swipe
+3055201,flesh,retail,sound/spells/spell_dr_swipe_revamp_impact_01.ogg,Swipe
+3055200,flesh,retail,sound/spells/spell_dr_swipe_revamp_impact_02.ogg,Swipe
+3055199,flesh,retail,sound/spells/spell_dr_swipe_revamp_impact_03.ogg,Swipe
+3155276,flesh,retail,sound/spells/spell_dr_thrash_catform_revamp_cast.ogg,Thrash
+3084414,flesh,retail,sound/spells/spell_dr_thrash_catform_revamp_impact_01.ogg,Thrash
+3084415,flesh,retail,sound/spells/spell_dr_thrash_catform_revamp_impact_02.ogg,Thrash
+3084416,flesh,retail,sound/spells/spell_dr_thrash_catform_revamp_impact_03.ogg,Thrash
+3084417,flesh,retail,sound/spells/spell_dr_thrash_catform_revamp_impact_04.ogg,Thrash
+3084418,flesh,retail,sound/spells/spell_dr_thrash_catform_revamp_impact_05.ogg,Thrash
+568870,flesh,retail,sound/spells/spell_dr_thrash_impact_01.ogg,Thrash
+568031,flesh,retail,sound/spells/spell_dr_thrash_impact_02.ogg,Thrash
+569745,flesh,retail,sound/spells/spell_dr_thrash_impact_03.ogg,Thrash
+569076,flesh,retail,sound/spells/spell_dr_thrash_impact_04.ogg,Thrash
+3055207,flesh,retail,sound/spells/spell_dr_thrash_revamp_impact_01.ogg,Thrash
+3055206,flesh,retail,sound/spells/spell_dr_thrash_revamp_impact_02.ogg,Thrash
+3055205,flesh,retail,sound/spells/spell_dr_thrash_revamp_impact_03.ogg,Thrash

@@ -45,7 +45,7 @@ function fire(event) for _, f in ipairs(frames) do if f.onEvent and f.events[eve
 
 
 def expected(client, coverage):
-    tiers = {"eating": 1, "mouth": 1, "nose": 2, "breath": 2, "paper": 3, "rustle": 3, "drip": 3, "fishing": 4, "hiss": 3, "hands": 3, "tradeskill": 2}
+    tiers = {"eating": 1, "mouth": 1, "nose": 2, "breath": 2, "paper": 3, "rustle": 3, "drip": 3, "fishing": 4, "hiss": 3, "hands": 3, "tradeskill": 2, "flesh": 2}
     own_checkbox = ("mining", "blacksmith", "alchemy", "engineering")  # muted only when ticked
     out = set()
     with open(os.path.join(ROOT, "Data", "sounds.csv"), encoding="utf-8") as fh:
