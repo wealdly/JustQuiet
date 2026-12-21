@@ -26,8 +26,9 @@ ignore:
     - build.ps1
     - release.ps1
 
-# Embedded libraries are vendored (committed) from JustAC's copies, unchanged:
-#   Ace3 (AceConfig-3.0, AceGUI-3.0) + CallbackHandler-1.0 and LibStub:
+# Embedded libraries are vendored (committed) from their published versions, unchanged:
+#   Ace3 (AceConfig-3.0, AceGUI-3.0, AceDB-3.0, AceDBOptions-3.0) + CallbackHandler-1.0 and LibStub:
 #       https://github.com/WoWUIDev/Ace3
-# To refresh, replace each Libs/<name> tree wholesale; never patch single files.
+# To refresh, replace each Libs/<name> tree wholesale; never patch single files. Ace3's license
+# requires its text in every copy: keep Libs/Ace3-LICENSE.txt, from the same place.
 

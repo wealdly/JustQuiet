@@ -8,9 +8,18 @@ With --listfile as well it writes JustQuiet_Names_<Client>/Names.lua for NAME_CL
 every sound file the client's kits play, by name, and which files a kit plays in place of one
 another. The Your sounds page searches that.
 
+With --spells it writes JustQuiet_Names_<Client>/Spells.lua: which sound kits each spell, item
+and creature can play and which files are in each. The sound recorder uses that.
+
 Usage: python tools/gen_data.py [--retail <SoundKitEntry.<build>.csv>] [--forever <...csv>]
                                 [--listfile <community-listfile.csv>]
-Download a CSV from https://wago.tools/db2/SoundKitEntry/csv?build=<build>
+                                [--spells <folder>]
+The --spells folder holds, for each client given, <Table>.<client>.csv for SoundKit,
+SpellXSpellVisual, SpellVisualEvent, SpellVisualKitEffect, Item, ItemGroupSounds,
+CreatureDisplayInfo, CreatureModelData, CreatureSoundData and FootstepTerrainLookup, and that client's
+SoundKitConstants.lua as SoundKitConstants.<client>.lua.
+Download each table's CSV from https://wago.tools/db2/<Table>/csv?build=<build>, and
+SoundKitConstants.lua from https://github.com/Gethe/wow-ui-source (Blizzard_SharedXML/Mainline).
 The listfile is community-listfile.csv from https://github.com/wowdev/wow-listfile
 """
 import argparse
@@ -155,11 +164,124 @@ def write_names(client, src, listfile):
     print(f"{client}: {count} names, {len(families)} families, {os.path.getsize(path) // 1024} KB -> {path}")
 
 
+SOUND_KIT_EFFECT = "5"  # SpellVisualKitEffect.EffectType: Effect is a sound kit
+# SoundKit.SoundType. Any kit may be played by the interface, but a client with hundreds of
+# thousands of them leaves out these two, spell and emitter sounds, unless a spell uses them.
+BULK_SOUNDS = ("1", "10")
+MANY_KITS = 100000
+# Which CreatureSoundData columns make up each kind of noise. "f", footsteps, is looked up by
+# SoundFootstepID instead.
+CREATURE_NOISES = {
+    "a": r"SoundExertion|CustomAttack_|Windup|Charge|SoundPetAttack",
+    "h": r"SoundInjury|SoundDeath|SoundStun",
+    "o": r"SoundStand|SoundAggro|SoundWing|SoundAlert|SoundJump|SoundPetOrder|SoundPetDismiss|LoopSound"
+         r"|BirthSound|Submerge|BattleShout|TauntSound|SoundFidget_|SpellCastDirected",
+}
+
+
+def creature_noises(table, files):
+    """{"f1 2 a3": [display IDs]}: the kits for each kind of noise, by creature display."""
+    footsteps = defaultdict(set)
+    for row in table("FootstepTerrainLookup"):
+        footsteps[row["CreatureFootstepID"]] |= {int(row["SoundID"]), int(row["SoundIDSplash"])}
+    noises = {}
+    for row in table("CreatureSoundData"):
+        kinds = {"f": footsteps.get(row["SoundFootstepID"], set())}
+        for kind, columns in CREATURE_NOISES.items():
+            kinds[kind] = {int(value) for name, value in row.items() if re.match(columns, name)}
+        noises[row["ID"]] = " ".join(kind + " ".join(map(str, sorted(kits & files.keys())))
+                                     for kind, kits in kinds.items() if kits & files.keys())
+    of_model = {row["ID"]: row["SoundID"] for row in table("CreatureModelData")}
+    displays = defaultdict(list)
+    for row in table("CreatureDisplayInfo"):
+        sound = row["SoundID"] if row["SoundID"] != "0" else of_model.get(row["ModelID"], "0")
+        if noises.get(sound):
+            displays[noises[sound]].append(int(row["ID"]))
+    return displays
+
+
+def item_kits(table, files):
+    """{"1194 1211": [item IDs]}: the kits for picking an item up and putting it down."""
+    groups = {}
+    for row in table("ItemGroupSounds"):
+        kits = {int(row[f"Sound_{i}"]) for i in range(4)} & files.keys()
+        groups[row["ID"]] = " ".join(map(str, sorted(kits)))
+    items = defaultdict(list)
+    for row in table("Item"):
+        if groups.get(row["ItemGroupSoundsID"]):
+            items[groups[row["ItemGroupSoundsID"]]].append(int(row["ID"]))
+    return items
+
+
+def write_spells(client, src, folder):
+    """JustQuiet_Names_<Client>/Spells.lua: long strings, added to the name index's table.
+
+    kits: "kit:file,step,step" lines: the lowest file ID, then the distance to each next one.
+    spells: ",spell,spell,;kit kit" lines, one per distinct set of kits. items is the same.
+    creatures: ",display,display,;f1 2 a3 h4 o5" lines, kits by kind of noise.
+    """
+    def table(name):
+        with open(os.path.join(folder, f"{name}.{client}.csv"), encoding="utf-8") as fh:
+            yield from csv.DictReader(fh)
+
+    files = defaultdict(set)
+    with open(src, encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            files[int(row["SoundKitID"])].add(int(row["FileDataID"]))
+    kits_of_visual_kit = defaultdict(set)
+    for row in table("SpellVisualKitEffect"):
+        if row["EffectType"] == SOUND_KIT_EFFECT and int(row["Effect"]) in files:
+            kits_of_visual_kit[row["ParentSpellVisualKitID"]].add(int(row["Effect"]))
+    kits_of_visual = defaultdict(set)
+    for row in table("SpellVisualEvent"):
+        kits_of_visual[row["SpellVisualID"]] |= kits_of_visual_kit.get(row["SpellVisualKitID"], set())
+    kits_of_spell = defaultdict(set)
+    for row in table("SpellXSpellVisual"):
+        kits_of_spell[int(row["SpellID"])] |= kits_of_visual.get(row["SpellVisualID"], set())
+    spells_of_kits = defaultdict(list)
+    for spell in sorted(kits_of_spell):
+        if kits_of_spell[spell]:
+            spells_of_kits[tuple(sorted(kits_of_spell[spell]))].append(spell)
+
+    creatures, items = creature_noises(table, files), item_kits(table, files)
+    used = {kit for kits in spells_of_kits for kit in kits}
+    used |= {int(kit) for kits in [*creatures, *items] for kit in re.findall(r"\d+", kits)}
+    used |= {int(row["ID"]) for row in table("SoundKit")
+             if len(files) < MANY_KITS or row["SoundType"] not in BULK_SOUNDS}
+    with open(os.path.join(folder, f"SoundKitConstants.{client}.lua"), encoding="utf-8") as fh:
+        used |= {int(n) for n in re.findall(r"^\s*[A-Z0-9_]+\s*=\s*(\d+)", fh.read(), re.M)}
+    kit_lines = []
+    for kit in sorted(used & files.keys()):
+        ids = sorted(files[kit])
+        steps = [ids[0]] + [b - a for a, b in zip(ids, ids[1:])]
+        kit_lines.append(f"{kit}:" + ",".join(map(str, steps)))
+    spell_lines = ["," + ",".join(map(str, spells)) + ",;" + " ".join(map(str, kits))
+                   for kits, spells in sorted(spells_of_kits.items())]
+    creature_lines, item_lines = (
+        ["," + ",".join(map(str, sorted(ids))) + ",;" + kits for kits, ids in sorted(owners.items())]
+        for owners in (creatures, items))
+    build = re.search(r"(\d+\.\d+\.\d+\.\d+)", os.path.basename(src))
+    build = build.group(1) if build else "unknown"
+    # A long string drops its first line break, so the first record needs one of its own.
+    lines = [HEADER.format(src=f"SoundKitEntry build {build} and the spell, item and creature tables"),
+             "-- The sound kits each spell, item and creature can play and their files, for the sound recorder.",
+             f"if {GATES[client]} then return end", "",
+             "JustQuietNames.kits = [[", "", *kit_lines, "]]", "JustQuietNames.spells = [[", "", *spell_lines, "]]",
+             "JustQuietNames.items = [[", "", *item_lines, "]]",
+             "JustQuietNames.creatures = [[", "", *creature_lines, "]]"]
+    path = os.path.join(ROOT, f"JustQuiet_Names_{client.capitalize()}", "Spells.lua")
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("\n".join(lines) + "\n")
+    print(f"{client}: {sum(map(len, spells_of_kits.values()))} spells, {len(kit_lines)} kits, "
+          f"{os.path.getsize(path) // 1024} KB -> {path}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--retail")
     ap.add_argument("--forever")
     ap.add_argument("--listfile")
+    ap.add_argument("--spells")
     ap.add_argument("--names", default=",".join(NAME_CLIENTS),
                     help="clients to write a name index for (default: %(default)s)")
     args = ap.parse_args()
@@ -172,6 +294,8 @@ def main():
             write_kitmap(client, src, ids)
             if args.listfile and client in args.names.split(","):
                 write_names(client, src, args.listfile)
+            if args.spells and client in args.names.split(","):
+                write_spells(client, src, args.spells)
 
 
 if __name__ == "__main__":

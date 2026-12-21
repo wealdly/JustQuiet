@@ -2,9 +2,9 @@
 -- Copyright (C) 2026 wealdly
 -- Sound categories in display order: by Coverage level, then Fishing, which is not a kind of
 -- sound but a helper for one activity. The sounds in each come from Data/sounds.csv (generated
--- into Sounds.lua). tier: the Coverage level that turns the category on. 1 = strongest
--- triggers in misophonia research, 2 = other common triggers, 3 = everything on the list,
--- 4 = never by Coverage, only by the category's own checkbox.
+-- into Sounds.lua). tier: the Coverage level that turns the category on (1 = Low, 2 = Medium,
+-- 3 = High), or 4 = never by Coverage, only by the category's own checkbox. Why each category
+-- sits where it does: Documentation/COVERAGE_LEVELS.md.
 local _, ns = ...
 
 ns.CATEGORIES = {
@@ -24,18 +24,30 @@ ns.CATEGORIES = {
         key = "nose",
         label = "Nose and throat",
         tooltip = "Sniffing and snorting, coughing, belching and vomiting.",
-        tier = 2,
+        tier = 1,
     },
     {
         key = "breath",
         label = "Sighs, yawns and breathing",
         tooltip = "Sigh and yawn emotes, breathing and panting.",
+        tier = 1,
+    },
+    {
+        key = "hands",
+        label = "Whistling, clapping and ticking",
+        tooltip = "Whistle and clap emotes, knuckle cracking, clocks and countdown ticks.",
         tier = 2,
     },
     {
-        key = "tradeskill",
-        label = "Tradeskills",
-        tooltip = "Cooking, tailoring, leatherworking, herbalism and sharpening stones. Mining, blacksmithing, alchemy and engineering are listed too, but muted only by their own checkboxes.",
+        key = "paper",
+        label = "Paper, pages and writing",
+        tooltip = "Page turns, books, the quest log, spellbook and map, and the quill as quest text writes out.",
+        tier = 2,
+    },
+    {
+        key = "rustle",
+        label = "Rustling bags, cloth and leather",
+        tooltip = "Moving bags, cloth and leather, sorting bags, and skinning.",
         tier = 2,
     },
     {
@@ -44,18 +56,6 @@ ns.CATEGORIES = {
         tooltip = "Weapons striking flesh, and the bleeding and gore of abilities such as Rend and Gouge. Hits on metal, wood and other materials still play.",
         tier = 2,
         merged = true, -- hundreds of near-identical variants, so sounds sharing a label share a row
-    },
-    {
-        key = "paper",
-        label = "Paper, pages and writing",
-        tooltip = "Page turns, books, the quest log, spellbook and map, and the quill as quest text writes out.",
-        tier = 3,
-    },
-    {
-        key = "rustle",
-        label = "Rustling bags, cloth and leather",
-        tooltip = "Moving bags, cloth and leather, sorting bags, and skinning.",
-        tier = 3,
     },
     {
         key = "drip",
@@ -70,9 +70,9 @@ ns.CATEGORIES = {
         tier = 3,
     },
     {
-        key = "hands",
-        label = "Whistling, clapping and ticking",
-        tooltip = "Whistle and clap emotes, knuckle cracking, clocks and countdown ticks.",
+        key = "tradeskill",
+        label = "Tradeskills",
+        tooltip = "Cooking, tailoring, leatherworking, herbalism and sharpening stones. Mining, blacksmithing, alchemy and engineering are listed too, but muted only by their own checkboxes.",
         tier = 3,
     },
     {

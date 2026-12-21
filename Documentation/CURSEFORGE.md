@@ -22,17 +22,28 @@ The list holds about 1,000 sounds (about 700 on WoW Forever), so there are no so
 
 ### Why JustQuiet
 
-Misophonia is a strong reaction to certain everyday sounds, often chewing or breathing. I made JustQuiet for my partner, who is kind enough to play with me. Mouth sounds bother her most, along with raspy sounds like paper on paper, hissing and dripping water. The game is full of them. I hope it helps you or someone you play with too.
+I made JustQuiet for my partner, who is kind enough to play with me. Mouth sounds bother her most, along with raspy sounds like paper on paper, hissing and dripping water. The game is full of them. I hope it helps you or someone you play with too.
 
-Triggers differ from person to person, and every sound you turn down is something you stop hearing in the game. JustQuiet starts with the most common triggers and lets you add or remove the rest.
+Every sound you turn down is something you stop hearing in the game. JustQuiet starts with the most common triggers and lets you add or remove the rest.
+
+### About misophonia
+
+People with misophonia react strongly to certain everyday sounds, most often eating, sniffing and breathing. The reaction is usually irritation, anger or disgust, and it can be hard to control. Even a quiet sound can set it off. Triggers vary from person to person, so every sound in JustQuiet has its own checkbox.
+
+Sources: a [clinic study of 575 patients](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0231390) and an [expert consensus definition](https://pmc.ncbi.nlm.nih.gov/articles/PMC8969743).
+
+- **Finding your settings:** start on Medium. If a sound still bothers you, add it under Your sounds. If you miss one, untick it.
+- **Playing with someone who has misophonia:** ask which sounds bother them. On voice chat, use push-to-talk and mute yourself while you eat. JustQuiet can't change voice chat.
+- **Getting help:** JustQuiet is not a treatment. If misophonia is affecting your daily life, talk to a doctor or an audiologist.
 
 ### What it covers
 
 The **Coverage** choice sets how much of the list is used.
 
-- **Strongest triggers** covers eating, chewing, drinking and other mouth sounds, including your own eating and drinking, biting, brews and the kiss emote.
-- **Common triggers** is the default. It adds sniffing, coughing and other nose and throat sounds, sighs, yawns and breathing, plus tradeskills: cooking, tailoring, leatherworking, herbalism and sharpening stones. It also covers squishy hits and bleeding: weapons and claws striking flesh, and abilities such as Rend and Gouge.
-- **Everything on the list** adds paper and writing, rustling bags and cloth, dripping water, hissing steam, and whistling, clapping and ticking.
+- **Low** covers eating, chewing, drinking and other mouth sounds, including your own eating and drinking, biting, brews and the kiss emote. Also sniffing, coughing and other nose and throat sounds, sighs, yawns and breathing.
+- **Medium** is the default. It adds whistling, clapping and ticking, paper and writing, rustling bags and cloth, and squishy hits and bleeding: weapons and claws striking flesh, and abilities such as Rend and Gouge.
+- **High** adds dripping water, hissing steam, and tradeskills: cooking, tailoring, leatherworking, herbalism and sharpening stones.
+- **Custom** is exactly the categories you tick.
 
 ### Options
 
@@ -40,11 +51,14 @@ Type **/jquiet** or open Options > AddOns > JustQuiet.
 
 - **Enable JustQuiet** turns the addon on or off.
 - **Volume** sets how loud the chosen sounds play, starting at 25%.
-- **Coverage** picks one of the three levels above.
-- **Category checkboxes** add or remove a whole group on top of Coverage.
-- **Category pages** list every sound in a group by what you hear, such as "Spellbook: turn page". Each has a checkbox and a **Play** button so you can hear it first. On the squishy hits page, all variants of a sound share one checkbox. Sounds marked **(quieter)** play at your Volume setting when the interface plays them or you do them yourself.
+- **Coverage** picks one of the levels above.
+- **Category checkboxes** turn a whole group on or off. Changing one switches Coverage to **Custom**, starting from what is on now. Picking a level again sets the groups back to it.
+- **Categories** has a page for each group, listing its sounds by what you hear, such as "Spellbook: turn page". Each has a checkbox and a **Play** button so you can hear it first. On the squishy hits page, all variants of a sound share one checkbox. Sounds marked **(quieter)** play at your Volume setting when the interface plays them or you do them yourself.
 - **Your sounds** lists the sounds you added. Find more there by typing part of a name, such as tiger stand, or a file ID. Play a match to check it, tick it and add it. JustQuiet then offers the other files the game plays in its place. You can rename your sounds.
+- **Sound recorder** helps you find a sound you can't name. Open its small window from Your sounds or press your own hotkey, let the sound play, then play back what was caught and tick the ones to quiet. The game does not tell addons which sounds it plays, so for spells, loot and creatures near you it lists the sounds they can make. Ambience and plain weapon swings never appear.
 - **Reset all** brings back the defaults. Your own sounds stay.
+- **Profiles** keeps several sets of settings, your own sounds included. Pick a different one for any character.
+- **Share a profile** as text: copy it from the Profiles page and send it to someone, who pastes it in on theirs. It is always added as a new profile, so nothing is replaced.
 
 ### Quieter or silent?
 
@@ -97,7 +111,13 @@ The sound list is a plain CSV in the GitHub repo at Data/sounds.csv. It is publi
 - Works on **Retail** and **WoW Forever**.
 - Missing a sound? Leave a comment or open a GitHub issue and tell us what you were doing when you heard it.
 
-JustQuiet ships no game audio. Sound names come from the community wow-listfile and sound kit data from wago.tools.
+### Credits
+
+- Sound names: the community [wow-listfile](https://github.com/wowdev/wow-listfile).
+- Which sounds the interface, spells, items and creatures can play: the game's own data tables, exported from [wago.tools](https://wago.tools).
+- Embedded libraries: Ace3 by the Ace3 Development Team, and LibStub.
+
+The full list is in the [README](https://github.com/wealdly/JustQuiet#credits). JustQuiet ships no game audio or images. World of Warcraft belongs to Blizzard Entertainment, which has no part in this addon.
 
 ## Source / Issues links
 
@@ -106,4 +126,4 @@ JustQuiet ships no game audio. Sound names come from the community wow-listfile 
 
 ## License
 
-GNU General Public License version 3 (GPLv3). The sound list (Data/sounds.csv) is CC0 1.0. The embedded Ace3, LibStub and CallbackHandler libraries keep their own licenses.
+GNU General Public License version 3 (GPLv3). The sound list (Data/sounds.csv) is CC0 1.0. The embedded Ace3 and LibStub libraries keep their own licenses.

@@ -10,8 +10,11 @@ import sys
 
 import lupa.lua51 as lua51
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ace_db  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FILES = ["Categories.lua", "Sounds.lua", "KitMap_Retail.lua", "KitMap_Forever.lua", "Core.lua"]
+FILES = ["Categories.lua", "Sounds.lua", "KitMap_Retail.lua", "KitMap_Forever.lua", "Share.lua", "Core.lua", "Recorder.lua"]
 
 STUBS = r"""
 local client = ...
@@ -39,13 +42,14 @@ SlashCmdList = {}
 function strlower(s) return string.lower(s) end
 function strtrim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
 print = function() end
-Settings = nil -- the options panel is skipped without LibStub
+Settings = nil -- the options panel is skipped without AceConfig
 function fire(event) for _, f in ipairs(frames) do if f.onEvent and f.events[event] then f.onEvent(f, event) end end end
 """
 
 
 def expected(client, coverage):
-    tiers = {"eating": 1, "mouth": 1, "nose": 2, "breath": 2, "paper": 3, "rustle": 3, "drip": 3, "fishing": 4, "hiss": 3, "hands": 3, "tradeskill": 2, "flesh": 2}
+    tiers = {"eating": 1, "mouth": 1, "nose": 1, "breath": 1, "hands": 2, "paper": 2, "rustle": 2, "flesh": 2, "drip": 3, "hiss": 3,
+             "tradeskill": 3, "fishing": 4}
     own_checkbox = ("mining", "blacksmith", "alchemy", "engineering")  # muted only when ticked
     out = set()
     with open(os.path.join(ROOT, "Data", "sounds.csv"), encoding="utf-8") as fh:
@@ -59,6 +63,7 @@ def expected(client, coverage):
 def run(client):
     lua = lua51.LuaRuntime(unpack_returned_tuples=True)
     lua.execute(STUBS, client)
+    ace_db.install(lua)
     ns = lua.table()
     for f in FILES:
         lua.eval("function(p, ...) return assert(loadfile(p))(...) end")(os.path.join(ROOT, f), "JustQuiet", ns)
@@ -81,7 +86,7 @@ def run(client):
     if muted() != want:
         fails.append(f"coverage 2 muted {len(muted())}, expected {len(want)}")
 
-    g.JustQuietSettings.coverage = 3
+    ace_db.settings(g).coverage = 3
     slash("toggle"); slash("toggle")  # re-applies with the new coverage
     want3 = expected(client, 3)
     if muted() != want3:

@@ -1,0 +1,7 @@
+<Bindings>
+  <!-- The key is the player's choice, here or on the Your sounds page. The texts are
+       set in Recorder.lua. It only opens a window of our own, so it works in combat. -->
+  <Binding name="JUSTQUIET_RECORD" header="JUSTQUIET" category="ADDONS">
+    JustQuiet_ToggleRecording()
+  </Binding>
+</Bindings>

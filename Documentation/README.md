@@ -9,6 +9,7 @@ then the code. Version, interfaces and load order live in [JustQuiet.toc](../Jus
 |---|---|
 | Contributor rules | [AGENTS.md](../AGENTS.md) |
 | Player features, options, commands, license credits | [Project README](../README.md) |
+| Which Coverage level each category is in, and the studies behind it | [COVERAGE_LEVELS.md](COVERAGE_LEVELS.md) |
 | How muting and quieter replay work (PlaySound hook, action cues, fishing) | Header comments in [Core.lua](../Core.lua) |
 | Sound categories and Coverage tiers | [Categories.lua](../Categories.lua) |
 | The sound list: columns, license, how it was made | [Data/README.md](../Data/README.md) |

@@ -29,13 +29,32 @@ local tonumber = tonumber
 local PREFIX = "|cff00ff00JustQuiet|r"
 local DEFAULT_VOLUME = 25
 local DEFAULT_COVERAGE = 2
-local COVERAGE_NAMES = { L["Strongest triggers"], L["Common triggers"], L["Everything on the list"] }
+local COVERAGE_NAMES = { L["Low"], L["Medium"], L["High"], custom = L["Custom"] }
+-- One line each: the options page cuts longer choices off.
+local COVERAGE_CHOICES = {
+    L["Low: eating, drinking, mouth, nose and breathing sounds"],
+    L["Medium: adds ticking, paper, rustling and squishy hits"],
+    L["High: adds dripping, hissing and tradeskills"],
+    custom = L["Custom: only the categories you tick"],
+}
+local HELPER_TIER = 4 -- Fishing: Coverage never turns it on or off, and it is not part of Custom
+-- Profiles hold the player's choices. What JustQuiet has changed in the game itself is shared
+-- by all of them, so switching profiles or characters can still undo it.
+local DB_DEFAULTS = {
+    profile = {
+        enabled = true, volume = DEFAULT_VOLUME, coverage = DEFAULT_COVERAGE, categories = {}, sounds = {},
+        custom = {}, labels = {}, names = {}, fishing = { level = 0 },
+    },
+    global = { muted = {}, fishingSaved = {} },
+}
+local db -- the AceDB database, from PLAYER_LOGIN on
 
 local fileLevel = {} -- fileID -> level (0..1) for files below 100%
 local kitLevel = {}  -- soundKitID -> level for kits that play a muted file
 local onClient = {}  -- fileID -> true when a sound kit on this client plays it
 local soundInfo = {} -- fileID -> entry from ns.SOUNDS
 local mutedByUs      -- fileID -> true, saved so a /reload can undo mutes the player removed
+local fishingSaved   -- game sound setting -> what the player had before fishing changed it, saved
 local ownCall = false
 local replaying = false
 -- The player is fishing while their own line is out or a fishing pole is in their main hand,
@@ -126,7 +145,7 @@ local SHORE_FILES = {
 -- but the effects channel, which carries the bite, is silent while the line is out. An addon
 -- cannot tell whether the game window is in front, so this holds in both cases. Music and
 -- ambience go by volume because switching them off and on restarts the zone music every cast.
--- What the player had is kept in settings.fishing.saved until it is put back, so a game that
+-- What the player had is kept in fishingSaved until it is put back, so a game that
 -- closes mid-cast is repaired at the next login.
 local FISHING_CVARS = { ambience = "Sound_AmbienceVolume", music = "Sound_MusicVolume",
     background = "Sound_EnableSoundWhenGameIsInBG", dialog = "Sound_DialogVolume",
@@ -193,8 +212,9 @@ local function OnThisClient(fileID)
     return onClient[fileID] ~= nil or next(ns.KIT_FILES) == nil
 end
 
+-- The current profile. Nil until login, and never kept by a caller past a profile switch.
 local function GetSettings()
-    return JustQuietSettings
+    return db and db.profile
 end
 
 local function SetFileMuted(fileID, mute)
@@ -203,10 +223,12 @@ local function SetFileMuted(fileID, mute)
     ownCall = false
 end
 
--- Three layers, each overriding the one before: the Coverage level turns categories on by
--- tier, a category checkbox can override that, and a per-sound choice overrides its category.
+-- A Coverage level turns categories on by tier; on Custom, and for Fishing, the category
+-- checkboxes decide. A per-sound choice overrides its category.
 local function CoverageIncludes(cat)
-    return cat.tier <= GetSettings().coverage
+    local s = GetSettings()
+    if s.coverage == "custom" or cat.tier == HELPER_TIER then return s.categories[cat.key] == true end
+    return cat.tier <= s.coverage
 end
 
 local function IsCategoryOn(key)
@@ -250,24 +272,23 @@ local function FishingValue(key, level)
 end
 
 local function ApplyFishingVolumes(s)
-    local f = s.fishing
-    if not f then return end
+    if not s then return end -- before login
     local active = s.enabled and fishing
     if not fishing then
         for key in pairs(playerTook) do playerTook[key] = nil end
     end
     for key, cvar in pairs(FISHING_CVARS) do
-        local saved = f.saved[key]
-        local level = active and FishingValue(key, f.level)
+        local saved = fishingSaved[key]
+        local level = active and FishingValue(key, s.fishing.level)
         if level and not playerTook[key] then
             local now = ReadVolume(cvar)
             if wrote[key] ~= nil and now ~= nil and math.abs(now - wrote[key]) > 0.005 then
                 playerTook[key] = true
-                f.saved[key], wrote[key] = nil, nil
+                fishingSaved[key], wrote[key] = nil, nil
             else
                 if saved == nil and now ~= nil then
                     saved = now
-                    f.saved[key] = now
+                    fishingSaved[key] = now
                 end
                 if saved ~= nil then
                     -- never louder than the player had it
@@ -280,7 +301,7 @@ local function ApplyFishingVolumes(s)
             local now = ReadVolume(cvar)
             local moved = wrote[key] ~= nil and now ~= nil and math.abs(now - wrote[key]) > 0.005
             if not moved then WriteVolume(cvar, saved) end
-            f.saved[key], wrote[key] = nil, nil
+            fishingSaved[key], wrote[key] = nil, nil
         end
     end
 end
@@ -305,7 +326,7 @@ local function ApplyMutes()
             if on then fileLevel[fileID] = volume end
         end
     end
-    if s.enabled and fishing and s.fishing then
+    if s.enabled and fishing then
         if FishingOption("splashes") then
             for _, fileID in ipairs(SPLASH_FILES) do fileLevel[fileID] = 0 end
         end
@@ -371,8 +392,7 @@ end
 
 local function Replay(kit, forceNoDuplicates, volumeOverride)
     local level = kitLevel[kit]
-    local s = GetSettings()
-    if s and s.log then
+    if db and db.global.log then
         local text = "unchanged"
         if level then text = tostring(level * 100) .. "%" end
         print(PREFIX .. " kit " .. tostring(kit) .. " -> " .. text)
@@ -397,8 +417,7 @@ end
 local function Preview(fileID)
     local played, handle
     WithFilesUnmuted({ fileID }, function() played, handle = PlaySoundFile(fileID, "SFX") end)
-    local s = GetSettings()
-    if s and s.log then
+    if db and db.global.log then
         print(PREFIX .. " play " .. tostring(fileID) .. " -> " .. tostring(played) .. " " .. tostring(handle))
     end
     return played and true or false
@@ -552,6 +571,7 @@ end
 
 local OPTIONS_NAME = "JustQuiet"
 local optionsTable
+local ProfileChanged -- set below, after the option pages it rebuilds
 
 local function OnOff(v)
     if v then return "|cff00ff00" .. L["on"] .. "|r" end
@@ -579,6 +599,7 @@ local function RequestApply()
     C_Timer.After(0, function()
         applyPending = false
         ApplyMutes()
+        ns.RefreshRecorder() -- its window can be open beside the options
     end)
 end
 
@@ -630,8 +651,9 @@ end
 
 -- Name index ----------------------------------------------------------------------------
 -- Sound names live in a companion folder the game loads only on demand: an index is several
--- megabytes, and only the search on the Your sounds page needs it. Each client has its own
--- folder and only ever loads that one. It sets the global JustQuietNames. names is one long string: "@folder" lines, each followed by
+-- megabytes, and only searching, adding and the sound recorder need it. Each client has its own
+-- folder and only ever loads that one. It sets the global JustQuietNames. Its contents for the
+-- recorder are described in Recorder.lua. names is one long string: "@folder" lines, each followed by
 -- "file name;fileID" lines. families has one ",id,id," line per set of files a sound kit
 -- chooses between. Both are searched with plain finds, so no tables are built.
 local NAMES_ADDON
@@ -831,15 +853,32 @@ local function ParseIDs(text)
     return ids
 end
 
--- Tick or untick a whole category. A choice that matches what Coverage gives is not stored,
--- so the category goes on following Coverage.
+-- Custom starts from the categories that are on now, so moving to it changes nothing by itself.
+local function StartCustom(s)
+    if s.coverage == "custom" then return end
+    for _, cat in ipairs(ns.CATEGORIES) do
+        if cat.tier ~= HELPER_TIER then s.categories[cat.key] = CoverageIncludes(cat) or nil end
+    end
+    s.coverage = "custom"
+end
+
+local function SetCoverage(value)
+    local s = GetSettings()
+    if value == "custom" then
+        StartCustom(s)
+    else
+        for _, cat in ipairs(ns.CATEGORIES) do
+            if cat.tier ~= HELPER_TIER then s.categories[cat.key] = nil end
+        end
+        s.coverage = value
+    end
+    RequestApply()
+end
+
 local function SetCategory(cat, value)
     local s = GetSettings()
-    if value == CoverageIncludes(cat) then
-        s.categories[cat.key] = nil
-    else
-        s.categories[cat.key] = value
-    end
+    if cat.tier ~= HELPER_TIER then StartCustom(s) end
+    s.categories[cat.key] = value or nil
     RequestApply()
 end
 
@@ -854,8 +893,8 @@ local helperBar, helperClick, helperTip
 
 -- As the helper reads it: on unless its fishing module or the loud setting is turned off.
 local function HelperLoudOn()
-    local db = _G.MastercraftDB
-    local hs = type(db) == "table" and db.settings
+    local helperDB = _G.MastercraftDB
+    local hs = type(helperDB) == "table" and helperDB.settings
     return type(hs) == "table" and hs.fishing ~= false and hs.fishSound ~= false
 end
 
@@ -871,7 +910,8 @@ SyncHelperButton = function()
     if not helperBar then return end
     -- The helper's own click turns its loud mode off and puts back the volumes it changed.
     if GetSettings().enabled and HelperLoudOn() and helperClick then pcall(helperClick, helperBar.sound) end
-    pcall(helperBar.Refresh, helperBar)
+    -- In combat the game blocks changes to some frames, so only our own touches are made then.
+    if InCombatLockdown and InCombatLockdown() then ShowHelperButton() else pcall(helperBar.Refresh, helperBar) end
 end
 
 local function TakeOverHelperButton()
@@ -1013,7 +1053,7 @@ local function AddFishingArgs(args)
         set = function(_, value) SetFishingOption("music", value) end,
     }
     args.level = {
-        type = "range", order = 6.3, width = "double", name = L["Volume while fishing"],
+        type = "range", order = 6.3, width = "full", name = L["Volume while fishing"],
         desc = L["How loud ambience and music play. Never louder than your own setting."],
         disabled = function() return IsDisabled() or not (FishingOption("ambience") or FishingOption("music")) end,
         min = 0, max = 1, step = 0.05, isPercent = true,
@@ -1205,6 +1245,9 @@ end
 local results = {}
 local resultsNote = ""
 local findText = ""
+local function ClearSearch()
+    results, resultsNote, findText, editID = {}, "", "", nil
+end
 local liveTooShort = false -- set while the find box reports text too short to search
 
 -- The find box searches as you type. AceConfig's input only reports on Enter, so this is the
@@ -1423,9 +1466,106 @@ local function BuildCustomGroup(order)
             hidden = function() return not NoCustom() end,
         },
     }
+    ns.AddRecorderOptions(args, 110)
     local group = { type = "group", order = order, name = L["Your sounds"], args = args }
     FillCustomArgs(args)
     return group
+end
+
+-- What the sound recorder (Recorder.lua) needs from here.
+ns.core = {
+    IsReplaying = function() return replaying end,
+    IsDisabled = IsDisabled, IsCovered = IsCovered, NotPlayedHere = NotPlayedHere,
+    ResultLabel = ResultLabel, Names = Names, SpellName = SpellName, Preview = Preview,
+    Saved = function() return db.global end,
+    AddSounds = function(ids)
+        -- Asked for first: looking up many names in combat can hit the game's time limit, and
+        -- what was added by then should still go quiet.
+        RequestApply()
+        for _, fileID in ipairs(ids) do AddSound(fileID) end
+        if optionsTable and optionsTable.args.custom then FillCustomArgs(optionsTable.args.custom.args) end
+        RefreshControls()
+    end,
+}
+
+-- The standard Ace3 profile controls, with sharing added below them.
+local MAX_PROFILE_NAME = 50
+local importText, importNote = "", ""
+local function ImportProfile(text)
+    local profile, name = ns.ImportProfile(text)
+    if not profile then
+        importText = text
+        importNote = name == "newer" and L["This profile needs a newer version of JustQuiet."]
+            or L["This is not a complete JustQuiet profile. Copy all of the text and try again."]
+        return
+    end
+    -- Always a new profile: importing never replaces one the player has. AceDB raises an error
+    -- for a name that is empty or longer than MAX_PROFILE_NAME characters.
+    name = ns.ShortName(name, MAX_PROFILE_NAME)
+    if name == "" then name = "JustQuiet" end
+    local free, n = name, 1
+    while db.profiles[free] do
+        n = n + 1
+        local suffix = " " .. n
+        free = ns.ShortName(name, MAX_PROFILE_NAME - #suffix) .. suffix
+    end
+    db.profiles[free] = profile
+    db:SetProfile(free)
+    importNote = L["Imported as %s, which this character now uses."]:format(free)
+end
+
+local function BuildProfilesGroup(order)
+    local AceDBOptions = GetAceLib("AceDBOptions-3.0")
+    if not AceDBOptions then return end
+    local standard = AceDBOptions:GetOptionsTable(db)
+    -- The library hands every addon the same args table, so ours go in a copy.
+    local args = {}
+    for key, option in pairs(standard.args) do args[key] = option end
+    args.shareHeader = { type = "header", order = 100, name = L["Share profiles"] }
+    args.export = {
+        type = "input", order = 101, width = "full", multiline = 5, name = L["Export this profile"],
+        desc = L["Click in the box, press Ctrl+A and Ctrl+C, then send the text to someone. It includes your own sounds and their names."],
+        get = function() return ns.ExportProfile(GetSettings(), db:GetCurrentProfile()) end,
+        set = function() end,
+    }
+    args.import = {
+        type = "input", order = 102, width = "full", multiline = 5, name = L["Import a profile"],
+        desc = L["Paste a profile's text and click Accept. It is added as a new profile, so yours are kept."],
+        get = function() return importText end,
+        set = function(_, value) ImportProfile(value) end,
+    }
+    args.importNote = {
+        type = "description", order = 103, fontSize = "medium",
+        name = function() return importNote end,
+        hidden = function() return importNote == "" end,
+    }
+    return { type = "group", order = order, name = standard.name, handler = standard.handler, args = args }
+end
+
+local function BuildAboutGroup(order)
+    -- The space after the line break keeps it: a break that ends a text adds no height.
+    local function Text(position, text)
+        return { type = "description", order = position, fontSize = "medium", name = text .. "\n " }
+    end
+    local function Gap(position)
+        return { type = "description", order = position, name = " " }
+    end
+    return {
+        type = "group", order = order, name = L["About misophonia"],
+        args = {
+            what = Text(1, L["People with misophonia react strongly to certain everyday sounds, most often eating, sniffing and breathing. The reaction is usually irritation, anger or disgust, and it can be hard to control. Even a quiet sound can set it off."]),
+            triggers = Text(2, L["Triggers vary from person to person, so every sound in JustQuiet has its own checkbox."]),
+            settingsHeader = { type = "header", order = 10, name = L["Finding your settings"] },
+            settingsGap = Gap(10.5),
+            settings = Text(11, L["Start on Medium. If a sound still bothers you, add it under Your sounds. If you miss one, untick it."]),
+            friendsHeader = { type = "header", order = 20, name = L["Playing with someone who has misophonia"] },
+            friendsGap = Gap(20.5),
+            friends = Text(21, L["Ask which sounds bother them. On voice chat, use push-to-talk and mute yourself while you eat. JustQuiet can't change voice chat."]),
+            helpHeader = { type = "header", order = 30, name = L["Getting help"] },
+            helpGap = Gap(30.5),
+            help = Text(31, L["JustQuiet is not a treatment. If misophonia is affecting your daily life, talk to a doctor or an audiologist."]),
+        },
+    }
 end
 
 local function BuildOptionsTable()
@@ -1442,7 +1582,7 @@ local function BuildOptionsTable()
             set = function(_, value) s.enabled = value; RequestApply() end,
         },
         volume = {
-            type = "range", order = 3, width = "double", name = L["Volume"],
+            type = "range", order = 3, width = "full", name = L["Volume"],
             desc = L["How loud the chosen sounds play. 0% silences them."] .. "\n\n" .. L["Sounds marked %s play at your Volume setting. The rest are silent below 100%%."]:format(QUIETER_WORD),
             disabled = IsDisabled,
             min = 0, max = 1, step = 0.05, isPercent = true,
@@ -1460,11 +1600,11 @@ local function BuildOptionsTable()
         },
         coverage = {
             type = "select", style = "radio", order = 4, width = "full", name = L["Coverage"],
-            desc = L["Which categories are on. The checkboxes below can add or remove any of them."],
-            values = COVERAGE_NAMES, sorting = { 1, 2, 3 },
+            desc = L["Which categories are on. Ticking or unticking one below switches this to Custom."],
+            values = COVERAGE_CHOICES, sorting = { 1, 2, 3, "custom" },
             disabled = IsDisabled,
             get = function() return s.coverage end,
-            set = function(_, value) s.coverage = value; RequestApply() end,
+            set = function(_, value) SetCoverage(value) end,
         },
         categoriesHeader = { type = "header", order = 10, name = L["Categories"] },
         reset = {
@@ -1477,10 +1617,8 @@ local function BuildOptionsTable()
                 s.coverage = DEFAULT_COVERAGE
                 for k in pairs(s.categories) do s.categories[k] = nil end
                 for k in pairs(s.sounds) do s.sounds[k] = nil end
-                s.fishing.splashes, s.fishing.ambience, s.fishing.music, s.fishing.level = nil, nil, nil, 0
-                s.fishing.background = nil
-                for _, key in ipairs(SHORE_KEYS) do s.fishing[key] = nil end
-                for key in pairs(NOISE_FILES) do s.fishing[key] = nil end
+                for k in pairs(s.fishing) do s.fishing[k] = nil end
+                s.fishing.level = 0
                 RequestApply()
             end,
         },
@@ -1517,10 +1655,25 @@ local function BuildOptionsTable()
     -- beside a tree, which would leave the tree almost no room.
     local root = {
         general = { type = "group", order = 1, name = L["General"], args = args },
+        sounds = {
+            type = "group", order = 100, name = L["Categories"],
+            args = {
+                intro = {
+                    type = "description", order = 1, fontSize = "medium",
+                    name = L["Open a category in the list on the left to choose single sounds."] .. "\n\n"
+                        .. L["To turn a whole category on or off, use the checkboxes on the General page."],
+                },
+            },
+        },
         custom = BuildCustomGroup(300),
+        profiles = BuildProfilesGroup(400),
+        about = BuildAboutGroup(500),
     }
     for i, cat in ipairs(ns.CATEGORIES) do
-        root["sounds_" .. cat.key] = BuildCategoryGroup(cat, 200 + i)
+        -- Fishing stands apart: Coverage leaves it alone, and its page holds more than sounds.
+        local helper = cat.tier == HELPER_TIER
+        local home = helper and root or root.sounds.args
+        home["sounds_" .. cat.key] = BuildCategoryGroup(cat, helper and 50 or 200 + i)
     end
     return { type = "group", name = OPTIONS_NAME, childGroups = "tree", args = root }
 end
@@ -1532,6 +1685,9 @@ local function BuildOptionsPanel()
     if not registry or not dialog then return end
     optionsTable = BuildOptionsTable()
     registry:RegisterOptionsTable(OPTIONS_NAME, optionsTable)
+    -- The page list starts wide enough for the category names, with the categories unfolded.
+    local status = dialog:GetStatusTable(OPTIONS_NAME)
+    status.groups = { treewidth = 230, groups = { sounds = true } }
     dialog:AddToBlizOptions(OPTIONS_NAME, OPTIONS_NAME)
 end
 
@@ -1556,6 +1712,77 @@ function JustQuiet_OnAddonCompartmentClick()
     OpenOptions()
 end
 
+-- A sound the player added that has since joined the list becomes a per-sound choice.
+local function AdoptListedSounds()
+    local s = GetSettings()
+    for fileID, on in pairs(s.custom) do
+        if soundInfo[fileID] and OnThisClient(fileID) then
+            s.sounds[fileID] = on
+            s.custom[fileID] = nil
+            s.labels[fileID] = nil
+            s.names[fileID] = nil
+        end
+    end
+end
+
+-- Another profile, or new contents in this one. The option pages hold on to the settings they
+-- were built from, so they are built again.
+ProfileChanged = function()
+    AdoptListedSounds()
+    ClearSearch()
+    importText, importNote = "", "" -- the note names the profile in use
+    if optionsTable then optionsTable.args = BuildOptionsTable().args end
+    RequestApply()
+    RefreshControls()
+end
+
+-- The level each category joined Coverage at up to 1.10.0; the rest joined at 3.
+local OLD_TIER = { eating = 1, mouth = 1, nose = 2, breath = 2, tradeskill = 2, flesh = 2 }
+
+-- Up to 1.10.0 all characters shared one settings table, JustQuietSettings. It becomes the
+-- Default profile. The old table is left in place, so an older version still finds it.
+local function MoveOldSettings(old)
+    local s = db.profile
+    if old.enabled ~= nil then s.enabled = old.enabled end
+    if type(old.volume) == "number" then s.volume = old.volume end
+    for _, key in ipairs({ "sounds", "custom", "labels", "names" }) do
+        if type(old[key]) == "table" then
+            for k, v in pairs(old[key]) do s[key][k] = v end
+        end
+    end
+    -- Test builds had no Coverage and stored plain on/off per category: those start from the default.
+    if type(old.coverage) == "number" then
+        s.coverage = old.coverage
+        -- Players who had changed a category keep exactly the ones they had on, as Custom.
+        local chosen = type(old.categories) == "table" and old.categories or {}
+        for _, cat in ipairs(ns.CATEGORIES) do
+            if cat.tier ~= HELPER_TIER and chosen[cat.key] ~= nil then s.coverage = "custom" end
+        end
+        for _, cat in ipairs(ns.CATEGORIES) do
+            local on = chosen[cat.key]
+            if cat.tier == HELPER_TIER then
+                s.categories[cat.key] = on or nil
+            elseif s.coverage == "custom" then
+                if on == nil then on = (OLD_TIER[cat.key] or 3) <= old.coverage end
+                s.categories[cat.key] = on or nil
+            end
+        end
+    end
+    if type(old.fishing) == "table" then
+        for key, value in pairs(old.fishing) do
+            if key ~= "saved" then s.fishing[key] = value end
+        end
+        if type(s.fishing.level) ~= "number" then s.fishing.level = 0 end
+        if type(old.fishing.saved) == "table" then
+            for key, value in pairs(old.fishing.saved) do db.global.fishingSaved[key] = value end
+        end
+        old.fishing.saved = nil -- put back once, by this version
+    end
+    if type(old.muted) == "table" then
+        for fileID in pairs(old.muted) do db.global.muted[fileID] = true end
+    end
+end
+
 -- Events --------------------------------------------------------------------------------
 
 local frame = CreateFrame("Frame")
@@ -1570,31 +1797,16 @@ frame:RegisterEvent("UNIT_SPELLCAST_CHANNEL_START")
 frame:RegisterEvent("UNIT_SPELLCAST_CHANNEL_STOP")
 frame:SetScript("OnEvent", function(_, event, unit, _, spellID)
     if event == "PLAYER_LOGIN" then
-        if type(JustQuietSettings) ~= "table" then JustQuietSettings = {} end
-        local s = JustQuietSettings
-        if s.enabled == nil then s.enabled = true end
-        s.showAdvanced = nil -- Show Advanced Settings (1.8.0, first published in 1.8.1) is gone
-        if type(s.volume) ~= "number" then s.volume = DEFAULT_VOLUME end
-        if type(s.coverage) ~= "number" then
-            s.coverage = DEFAULT_COVERAGE
-            s.categories = nil -- test builds stored plain on/off per category; start from Coverage
+        local AceDB = LibStub("AceDB-3.0")
+        local old = JustQuietDB == nil and JustQuietSettings
+        db = AceDB:New("JustQuietDB", DB_DEFAULTS, true)
+        if type(old) == "table" then MoveOldSettings(old) end
+        fishingSaved = db.global.fishingSaved
+        mutedByUs = db.global.muted
+        AdoptListedSounds()
+        for _, change in ipairs({ "OnProfileChanged", "OnProfileCopied", "OnProfileReset" }) do
+            db.RegisterCallback(ns, change, ProfileChanged)
         end
-        for _, key in ipairs({ "categories", "sounds", "custom", "labels", "names", "muted" }) do
-            if type(s[key]) ~= "table" then s[key] = {} end
-        end
-        if type(s.fishing) ~= "table" then s.fishing = {} end
-        if type(s.fishing.level) ~= "number" then s.fishing.level = 0 end
-        if type(s.fishing.saved) ~= "table" then s.fishing.saved = {} end
-        -- A sound the player added that has since joined the list becomes a per-sound choice.
-        for fileID, on in pairs(s.custom) do
-            if soundInfo[fileID] and OnThisClient(fileID) then
-                s.sounds[fileID] = on
-                s.custom[fileID] = nil
-                s.labels[fileID] = nil
-                s.names[fileID] = nil
-            end
-        end
-        mutedByUs = s.muted
         BuildActionCues()
         holdingPole = HoldsFishingPole()
         fishing = holdingPole
@@ -1610,7 +1822,7 @@ frame:SetScript("OnEvent", function(_, event, unit, _, spellID)
     elseif event == "PLAYER_LOGOUT" then
         -- Leave the game's volumes as the player set them, not as fishing left them.
         fishing = false
-        if GetSettings() then ApplyFishingVolumes(GetSettings()) end
+        ApplyFishingVolumes(GetSettings())
     elseif event == "LOOT_CLOSED" then
         -- Auto-loot addons mute pickup sounds while looting and lift them afterwards with
         -- their own copy of UnmuteSoundFile, which the hook above cannot see.
@@ -1639,7 +1851,7 @@ SlashCmdList["JUSTQUIET"] = function(msg)
         if OpenOptions() then return end
     elseif cmd == "toggle" then
         s.enabled = not s.enabled
-        ApplyMutes()
+        RequestApply()
         RefreshControls()
         print(PREFIX .. " " .. OnOff(s.enabled))
         return
@@ -1654,7 +1866,7 @@ SlashCmdList["JUSTQUIET"] = function(msg)
             if cmd == "add" then message = AddSound(id) else message = RemoveSound(id) end
             print(PREFIX .. " " .. message)
         end
-        ApplyMutes()
+        RequestApply()
         RefreshCustomRows()
         RefreshControls()
         return
@@ -1685,9 +1897,12 @@ SlashCmdList["JUSTQUIET"] = function(msg)
         end
         print(PREFIX .. " " .. L["%d sound(s) of your own."]:format(count))
         return
+    elseif cmd == "record" then
+        ns.ToggleRecording()
+        return
     elseif cmd == "log" then
-        s.log = not s.log
-        print(PREFIX .. " " .. L["Sound log:"] .. " " .. OnOff(s.log))
+        db.global.log = not db.global.log
+        print(PREFIX .. " " .. L["Sound log:"] .. " " .. OnOff(db.global.log))
         return
     elseif cmd == "status" then
         print(PREFIX .. " v" .. ADDON_VERSION .. " (sound data " .. tostring(ns.KIT_BUILD) .. ")")
@@ -1703,6 +1918,7 @@ SlashCmdList["JUSTQUIET"] = function(msg)
     print("|cffFFD700/jquiet toggle|r - " .. L["Turn JustQuiet on or off"])
     print("|cffFFD700/jquiet add <id>|r, |cffFFD700/jquiet remove <id>|r - " .. L["Add or remove sounds by file ID"])
     print("|cffFFD700/jquiet find <name>|r - " .. L["Look up a sound's file ID by name"])
+    print("|cffFFD700/jquiet record|r - " .. L["Record what plays, to find a sound"])
     print("|cffFFD700/jquiet play <id>|r - " .. L["Hear a sound"])
     print("|cffFFD700/jquiet list|r - " .. L["Show the sounds you added"])
     print("|cffFFD700/jquiet status|r - " .. L["Show settings"])

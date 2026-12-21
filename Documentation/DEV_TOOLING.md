@@ -34,7 +34,7 @@ refuses edits to generated files.
 
 ## Data generation
 
-`python tools/gen_data.py [--retail <csv>] [--forever <csv>] [--listfile <csv>]`
+`python tools/gen_data.py [--retail <csv>] [--forever <csv>] [--listfile <csv>] [--spells <folder>]`
 
 - Always rewrites `Sounds.lua` from [Data/sounds.csv](../Data/sounds.csv); it reads the
   category keys from `Categories.lua`.
@@ -45,11 +45,31 @@ refuses edits to generated files.
 - With `--listfile` (the community `community-listfile.csv` from
   `https://github.com/wowdev/wow-listfile`) as well it rewrites
   `JustQuiet_Names_<Client>/Names.lua`, the search index.
+- With `--spells` it rewrites `JustQuiet_Names_<Client>/Spells.lua`, the spell, item and creature lookup for
+  the sound recorder. The folder needs, per client, the tables and `SoundKitConstants.lua`
+  named in the script's header, from the same build as the `SoundKitEntry` CSV.
 - Labels come from `tools/sound_labels.py`: a row's `note`, else a `NAMED` pattern, else the
   parsed file name. A file name nothing matches is an error; add it to `NAMED`.
 - Keep the downloaded CSVs outside the checkout. Use one complete build per client, and
   update the build numbers in [Data/README.md](../Data/README.md#how-it-was-made) when they
   change. Then run the tests.
+
+## Recorder art
+
+`python tools/gen_media.py [--preview <file.png>]` draws `Media/*.tga` for the sound recorder. Change
+the script, not the textures.
+
+## What an addon can hear
+
+Checked 2026-12-21 against the sound API documentation in both UI source trees. No function or
+event reports a sound the game engine plays itself (footsteps, creatures, ambience, weapon swings,
+spells). `C_Sound.IsPlaying` needs a handle from a sound the addon started. The sound recorder
+([Recorder.lua](../Recorder.lua)) therefore hooks the interface's play functions, and for spells records `UNIT_SPELLCAST_*` spell IDs
+and looks up the kits they can play. Loot works the same way (`Item.ItemGroupSoundsID` to
+`ItemGroupSounds`), and so do creatures: a hidden `PlayerModel` gives the display ID, which leads to
+`CreatureDisplayInfo` or `CreatureModelData`, then `CreatureSoundData`, and `FootstepTerrainLookup` for footsteps.
+A creature or item only shows what could have played. Spell IDs, units and cast GUIDs can be secret values while
+casts are restricted; check each with `issecretvalue` before comparing it or using it as a key.
 
 ## Runtime deploy
 

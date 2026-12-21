@@ -1,6 +1,6 @@
 ## Interface: 120107
 ## Title: JustQuiet: sound names (Retail) |cff00ff00@project-version@|r
-## Notes: Sound names for JustQuiet's search. Loads only when you search or add on the Your sounds page.
+## Notes: Sound names for JustQuiet's search. Loads only when you search, add or record sounds.
 ## Author: wealdly
 ## Version: @project-version@
 ## IconTexture: Interface\ICONS\INV_Scroll_03
@@ -9,3 +9,4 @@
 ## LoadOnDemand: 1
 
 Names.lua
+Spells.lua

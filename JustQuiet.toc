@@ -15,7 +15,7 @@
 ## Version: 1.10.0
 ## License: GPL-3.0-or-later
 ## IconTexture: Interface\ICONS\Spell_Holy_Silence
-## SavedVariables: JustQuietSettings
+## SavedVariables: JustQuietDB, JustQuietSettings
 ## AddonCompartmentFunc: JustQuiet_OnAddonCompartmentClick
 ## X-Category: Audio & Video
 ## X-Curse-Project-ID: 1853811
@@ -24,6 +24,8 @@ Libs\LibStub\LibStub.lua
 Libs\CallbackHandler-1.0\CallbackHandler-1.0.xml
 Libs\AceGUI-3.0\AceGUI-3.0.xml
 Libs\AceConfig-3.0\AceConfig-3.0.xml
+Libs\AceDB-3.0\AceDB-3.0.xml
+Libs\AceDBOptions-3.0\AceDBOptions-3.0.xml
 
 Locale.lua
 Locales\deDE.lua
@@ -39,4 +41,6 @@ Categories.lua
 Sounds.lua
 KitMap_Retail.lua
 KitMap_Forever.lua
+Share.lua
 Core.lua
+Recorder.lua

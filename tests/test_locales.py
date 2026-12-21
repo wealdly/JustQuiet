@@ -16,7 +16,7 @@ import test_panel  # noqa: E402
 
 ROOT = test_panel.ROOT
 STR = r'"((?:[^"\\]|\\.)*)"'
-FILES = ["Locale.lua", None, "Categories.lua", "Sounds.lua", "KitMap_Retail.lua", "KitMap_Forever.lua", "Core.lua"]
+FILES = ["Locale.lua", None, "Categories.lua", "Sounds.lua", "KitMap_Retail.lua", "KitMap_Forever.lua", "Share.lua", "Core.lua", "Recorder.lua"]
 # Texts that may read the same in another language.
 SAME_OK = {"Play", "General", "Volume", "on", "off"}
 
@@ -29,7 +29,7 @@ def read(name):
 def used_keys():
     keys = set(re.findall(r"(?:label|tooltip) = " + STR, read("Categories.lua")))
     keys.update(re.findall(STR, re.search(r"ns\.SOUND_GROUPS = \{(.*?)\}", read("Sounds.lua")).group(1)))
-    keys.update(re.findall(r"L\[" + STR + r"\]", read("Core.lua")))
+    keys.update(re.findall(r"L\[" + STR + r"\]", read("Core.lua") + read("Recorder.lua")))
     return keys
 
 
@@ -45,6 +45,7 @@ def run_in(locale, path, fails):
     """Load the addon in this language and walk the texts that are built with format()."""
     lua = test_panel.lua51.LuaRuntime(unpack_returned_tuples=True)
     lua.execute("PROJECT = 18 " + test_panel.STUBS + f' function GetLocale() return "{locale}" end')
+    test_panel.ace_db.install(lua)
     ns = lua.table()
     run = lua.eval("function(p, ...) return assert(loadfile(p))(...) end")
     for f in FILES:
@@ -59,9 +60,9 @@ def run_in(locale, path, fails):
         general = test_panel.opt(o, "general")
         custom = test_panel.opt(o, "custom")
         for volume in (0, 25, 100):
-            g.JustQuietSettings.volume = volume
+            test_panel.settings(g).volume = volume
             general.args.volumeNote.name()
-        g.JustQuietSettings.volume = 25
+        test_panel.settings(g).volume = 25
         for query in ("tiger", "tiger stand", "zzzqqq", "999999 999998", "567440"):
             custom.args.find.set(None, query)
             custom.args.note.name()
@@ -69,12 +70,12 @@ def run_in(locale, path, fails):
         custom.args.addPicked.func(None)
         custom.args.addPicked.func(None)
         test_panel.opt(custom, "n562394").func(None)
-        for page in o.args.values():
+        for page in test_panel.pages(o).values():
             for option in page.args.values():
                 for field in ("name", "desc"):
                     value = option[field]
                     if value is not None and not isinstance(value, str):
-                        value()
+                        value(lua.table(handler=page.handler))
         for command in ("", "help", "status", "list", "log", "log", "add 111111 567440", "remove 111111 5",
                         "add x", "play x", "find tiger", "toggle", "toggle"):
             g.SlashCmdList.JUSTQUIET(command)
