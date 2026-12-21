@@ -96,6 +96,7 @@ The page also lists the cast, reel-in and bobber splash. They tell you what your
 - **/jquiet toggle** turns JustQuiet on or off
 - **/jquiet add &lt;id&gt;** and **/jquiet remove &lt;id&gt;** add or remove sounds by file ID
 - **/jquiet find &lt;name&gt;** looks up a sound's file ID by name
+- **/jquiet record** starts the sound recorder, or stops it and shows the list
 - **/jquiet play &lt;id&gt;** plays a sound
 - **/jquiet list** shows the sounds you added
 - **/jquiet status** shows your settings
